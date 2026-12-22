@@ -90,7 +90,8 @@ export async function fetchFeed(token: string, after: number | null, goal: boole
 }
 
 /** The secret sits after the #, so it never reaches a web server's logs or analytics.
- *  OBS reads the layer-* values when the link is dragged into it. */
-export const overlayLink = (token: string) =>
-  `${window.location.origin}/overlay/live?layer-name=CoinDrop%20tips&layer-width=800&layer-height=600#${token}`;
+ *  `show` leaves out the other part, for streamers who want them in different places. */
+export type OverlayPart = "alerts" | "bars";
+export const overlayLink = (token: string, show?: OverlayPart) =>
+  `${window.location.origin}/overlay/live${show ? `?show=${show}` : ""}#${token}`;
 export const tipPageLink = (publicId: string) => `${window.location.origin}/tip/${publicId}`;

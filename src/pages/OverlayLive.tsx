@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { fetchFeed, type OverlayFeed, type RunningDrop, type TipEvent } from "../api/overlay";
+import { fetchFeed, type OverlayFeed, type OverlayPart, type RunningDrop, type TipEvent } from "../api/overlay";
 import { OverlayStage } from "../features/overlay/OverlayStage";
 import { SAMPLE_TIP } from "../features/overlay/sample";
 import { playSound } from "../features/overlay/sounds";
@@ -9,6 +9,8 @@ const RETRY_MS = 10_000;
 const GOAL_EVERY = 10; // polls; it also refreshes with each tip
 const MAX_WAITING = 30;
 const LEAVE_MS = 350;
+// null shows everything
+const PART = new URLSearchParams(window.location.search).get("show") as OverlayPart | null;
 
 /** The page inside OBS. Runs for hours unattended: any failure just means "try again". */
 export function OverlayLive() {
@@ -68,10 +70,10 @@ export function OverlayLive() {
         start ??= feed.cursor;
         const fresh = feed.events.filter((e) => e.id > start! && !seen.has(e.id));
         fresh.forEach((e) => seen.add(e.id));
-        waiting.push(...fresh);
+        if (PART !== "bars") waiting.push(...fresh);
         cursor = feed.cursor;
         wantGoal = fresh.length > 0 || goalJustOn;
-        if (testSeq !== null && feed.testSeq > testSeq) waiting.push({ ...SAMPLE_TIP, id: sample-- });
+        if (PART !== "bars" && testSeq !== null && feed.testSeq > testSeq) waiting.push({ ...SAMPLE_TIP, id: sample-- });
         testSeq = feed.testSeq;
         waiting.splice(MAX_WAITING);
         if (!showing) showNext();
@@ -105,5 +107,8 @@ export function OverlayLive() {
       </p>
     );
   }
-  return settings && <OverlayStage settings={settings} tip={tip} leaving={leaving} goalRaisedUsd={goal} drop={drop} />;
+  const bars = PART !== "alerts";
+  return settings && (
+    <OverlayStage settings={settings} tip={tip} leaving={leaving} goalRaisedUsd={bars ? goal : null} drop={bars ? drop : null} />
+  );
 }

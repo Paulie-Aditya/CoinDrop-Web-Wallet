@@ -99,6 +99,9 @@ function Editor({ data }: { data: OverlayData }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const link = overlayLink(data.token);
   const tipLink = tipPageLink(data.publicId);
+  const drops = data.kick.linked && s.showDrops;
+  const hasBars = s.goalOn || drops;
+  const barsLabel = s.goalOn && drops ? "Copy goal and airdrops" : s.goalOn ? "Copy goal" : "Copy airdrops";
 
   return (
     <>
@@ -111,9 +114,6 @@ function Editor({ data }: { data: OverlayData }) {
         </ol>
         <div className={styles.actions}>
           <CopyLink value={link} />
-          <a className={`btn btn--outline ${own.drag}`} href={link} onClick={(e) => e.preventDefault()} title="Drag this onto the OBS window">
-            Or drag this into OBS
-          </a>
           <Button onClick={() => test.mutate()} disabled={test.isPending}>Send a test alert</Button>
         </div>
         <p className={styles.hint} role="status">
@@ -123,6 +123,20 @@ function Editor({ data }: { data: OverlayData }) {
               ? "Sent. It shows in OBS within a few seconds."
               : "Works in Streamlabs too. Keep the link private: anyone who has it can see your alerts."}
         </p>
+        {hasBars && (
+          <div className={own.source}>
+            <div>
+              <p className={own.sourceName}>Want each part in its own place?</p>
+              <p className={styles.hint}>
+                Instead of the link above, add these two as separate Browser sources. Then move each one where you like.
+              </p>
+            </div>
+            <div className={styles.actions}>
+              <CopyButton value={overlayLink(data.token, "alerts")} label="Copy tip alerts" />
+              <CopyButton value={overlayLink(data.token, "bars")} label={barsLabel} />
+            </div>
+          </div>
+        )}
       </section>
 
       <section className={`panel ${styles.card}`}>
