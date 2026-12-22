@@ -18,6 +18,9 @@ import { useCountdown } from "../lib/useCountdown";
 import styles from "./WalletActions.module.css";
 import own from "./Overlay.module.css";
 
+// OBS adds this to every page it loads as a Browser source
+const inObs = "obsstudio" in window;
+
 const QUICK_USD = [1, 5, 10, 25];
 
 /** wallet.coindrop.cc/tip/<CoinDrop ID>: a viewer tips a streamer from their balance, with a message. */
@@ -27,7 +30,14 @@ export function TipPage() {
   // shell for a loader while that runs would repeat forever.
   return (
     <PageShell>
-      <TipPageBody />
+      {inObs ? (
+        <StateBlock tone="error" title="This is the wrong link for OBS">
+          This page is for your viewers. Go to wallet.coindrop.cc/overlay, press “Copy my overlay link”, and use that
+          link here instead.
+        </StateBlock>
+      ) : (
+        <TipPageBody />
+      )}
     </PageShell>
   );
 }
