@@ -130,7 +130,7 @@ function Editor({ data }: { data: OverlayData }) {
         <div className={own.source}>
           <div>
             <p className={own.sourceName}>Your tip page</p>
-            <p className={styles.hint}>For viewers on any platform. Put it in your channel description: {tipLink}</p>
+            <p className={styles.hint}>For viewers on any platform, not for OBS. Put it in your channel description: {tipLink}</p>
           </div>
           <CopyButton value={tipLink} label="Copy tip page" />
         </div>
