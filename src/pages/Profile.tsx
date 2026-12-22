@@ -9,6 +9,7 @@ import styles from "./WalletActions.module.css";
 
 const PLATFORM_LABEL: Record<string, string> = {
   discord: "Discord",
+  kick: "Kick",
   telegram: "Telegram",
   google: "Google",
 };

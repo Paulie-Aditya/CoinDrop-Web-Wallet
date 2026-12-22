@@ -68,6 +68,10 @@ export function Wallet() {
           <Icon name="list" size={16} />
           History
         </Link>
+        <Link to="/overlay" className="btn btn--outline">
+          <Icon name="bell" size={16} />
+          Stream overlay
+        </Link>
       </div>
 
       <div className={styles.stack}>

@@ -237,3 +237,13 @@ svg {
     display: none;
   }
 }
+
+/* OBS browser source: nothing behind the alerts. A dark color-scheme alone
+   would paint an opaque page. */
+html.overlay-live {
+  color-scheme: normal;
+}
+html.overlay-live,
+html.overlay-live body {
+  background: transparent !important;
+}

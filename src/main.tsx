@@ -5,10 +5,15 @@ import { Analytics } from "@vercel/analytics/react";
 import { queryClient } from "./lib/queryClient";
 import { CurrencyProvider } from "./features/currency/CurrencyProvider";
 import { App } from "./app/App";
+import { OverlayLive } from "./pages/OverlayLive";
 import "./index.css";
 
+// The page inside OBS: transparent, and without the session, rates or analytics.
+const isOverlay = window.location.pathname.replace(/\/$/, "") === "/overlay/live";
+if (isOverlay) document.documentElement.classList.add("overlay-live");
+
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>
+  isOverlay ? <OverlayLive /> : <StrictMode>
     <QueryClientProvider client={queryClient}>
       <CurrencyProvider>
         <App />

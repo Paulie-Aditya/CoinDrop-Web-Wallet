@@ -11,6 +11,8 @@ import { Deposit } from "../pages/Deposit";
 import { Withdraw } from "../pages/Withdraw";
 import { Swap } from "../pages/Swap";
 import { History } from "../pages/History";
+import { Overlay } from "../pages/Overlay";
+import { TipPage } from "../pages/TipPage";
 import { NotFound } from "../pages/NotFound";
 
 export function App() {
@@ -84,6 +86,15 @@ export function App() {
             </RequireAuth>
           }
         />
+        <Route
+          path="/overlay"
+          element={
+            <RequireAuth>
+              <Overlay />
+            </RequireAuth>
+          }
+        />
+        <Route path="/tip/:publicId" element={<TipPage />} />
         <Route path="/dashboard" element={<Navigate to="/wallet" replace />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

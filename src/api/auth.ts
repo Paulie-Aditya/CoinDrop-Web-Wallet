@@ -21,6 +21,7 @@ export interface AuthProvider {
 
 export const AUTH_PROVIDERS: AuthProvider[] = [
   { id: "discord", label: "Discord", enabled: true },
+  { id: "kick", label: "Kick", enabled: true },
   { id: "telegram", label: "Telegram", enabled: false },
   { id: "google", label: "Google", enabled: false },
 ];

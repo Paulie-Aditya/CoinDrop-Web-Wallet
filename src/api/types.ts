@@ -9,7 +9,7 @@ export interface RatesResponse {
   updatedAt: string;
 }
 
-export type AuthPlatform = "discord" | "telegram" | "google";
+export type AuthPlatform = "discord" | "kick" | "telegram" | "google";
 
 export interface SessionUser {
   id: string;
@@ -173,6 +173,9 @@ export type SendEstimateInput = SendRecipient & {
   symbol: string;
   /** smallest-unit integer string, same convention as everywhere else */
   amount: string;
+  /** from a tip page: shows on the recipient's stream, with this message */
+  tip?: boolean;
+  message?: string;
 };
 
 export interface SendEstimate {
@@ -188,6 +191,8 @@ export interface SendEstimate {
   amount: string;
   usdValue: string | null;
   expiresInSeconds: number;
+  /** a tip's message as it will appear on stream */
+  message?: string | null;
 }
 
 export interface SendConfirmResult {

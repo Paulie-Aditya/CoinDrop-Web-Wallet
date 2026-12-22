@@ -1,0 +1,24 @@
+.steps { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; font-size: 0.9rem; line-height: 1.5; color: var(--ink-200); }
+.steps b { color: var(--ink); font-weight: 600; }
+.heading { font-size: 1.05rem; font-weight: 600; }
+.source { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+.source p { margin: 0; }
+.source > div:first-child { flex: 1 1 16rem; min-width: 0; }
+.sourceName { font-weight: 600; font-size: 0.92rem; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+@media (min-width: 52rem) {
+  .editor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .previewWrap { position: sticky; top: 1rem; align-self: start; }
+}
+.preview { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r); background: linear-gradient(160deg, #3d4657, #171b24); }
+.canvas { position: absolute; top: 0; left: 0; width: 800px; height: 600px; transform-origin: 0 0; }
+.canvas > div { --u: 1px; }
+.controls { display: grid; gap: 1rem; align-content: start; }
+.colours { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.colour { width: 100%; height: 2.6rem; padding: 0.25rem; background: var(--bg-deep); border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.range { width: 100%; min-height: 2.6rem; accent-color: var(--gold); }
+.check { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.9rem; cursor: pointer; }
+.check input { width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; accent-color: var(--gold); flex: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.drag { cursor: grab; }
