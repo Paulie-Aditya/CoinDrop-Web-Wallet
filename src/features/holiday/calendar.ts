@@ -75,11 +75,6 @@ const HOLIDAYS: Entry[] = [
 
 const dayNumber = (year: number, month: number, day: number) => Date.UTC(year, month - 1, day) / 86_400_000;
 
-const resolve = (entry: Entry, year: number): Holiday => ({
-  id: entry.id,
-  greeting: typeof entry.greeting === "string" ? entry.greeting : entry.greeting(year),
-});
-
 export function holidayOn(date: Date): Holiday | null {
   const thisYear = date.getFullYear();
   const today = dayNumber(thisYear, date.getMonth() + 1, date.getDate());
@@ -92,17 +87,10 @@ export function holidayOn(date: Date): Holiday | null {
       if (!on) continue;
       const offset = today - dayNumber(year, ...on);
       if (offset < -entry.before || offset > entry.after || Math.abs(offset) >= bestDistance) continue;
-      best = resolve(entry, year);
+      const { id, greeting } = entry;
+      best = { id, greeting: typeof greeting === "string" ? greeting : greeting(year) };
       bestDistance = Math.abs(offset);
     }
   }
   return best;
-}
-
-/** Add ?holiday=diwali (any id above) to a URL to preview it, or ?holiday=none to switch it off. */
-export function holidayFromUrl(search: string, date: Date): Holiday | null {
-  const wanted = new URLSearchParams(search).get("holiday");
-  if (wanted === null) return holidayOn(date);
-  const entry = HOLIDAYS.find((h) => h.id === wanted);
-  return entry ? resolve(entry, date.getFullYear() + 1) : null;
 }
