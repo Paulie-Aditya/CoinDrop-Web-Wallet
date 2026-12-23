@@ -12,6 +12,7 @@ import { normalizeUsername, USERNAME_PATTERN } from "../api/username";
 import { useSession } from "../features/auth/useSession";
 import {
   useSaveUsername,
+  useSuggestedUsername,
   useUsername,
   useUsernameAvailability,
 } from "../features/profile/useUsername";
@@ -36,7 +37,10 @@ function formatDate(iso: string): string {
 }
 
 function UsernameForm({ isChange, onDone }: { isChange: boolean; onDone: () => void }) {
-  const [input, setInput] = useState("");
+  // null until they type, so a suggestion arriving late never replaces what they wrote
+  const [typed, setTyped] = useState<string | null>(null);
+  const suggestion = useSuggestedUsername(!isChange);
+  const input = typed ?? suggestion;
   const name = normalizeUsername(input);
   const settled = useDebounced(name, 350);
   const wellFormed = USERNAME_PATTERN.test(name);
@@ -59,7 +63,12 @@ function UsernameForm({ isChange, onDone }: { isChange: boolean; onDone: () => v
   else if (availability.isError) feedback = { text: toApiError(availability.error).message, tone: "error" };
   else if (result?.detail) feedback = { text: result.detail, tone: "error" };
   else if (result?.available === false) feedback = { text: `${name} is taken.`, tone: "error" };
-  else if (result?.available) feedback = { text: `${name} is available.`, tone: "ok" };
+  else if (result?.available) {
+    feedback = {
+      text: typed === null ? `${name} is available. Keep it or type your own.` : `${name} is available.`,
+      tone: "ok",
+    };
+  }
 
   return (
     <form className={styles.field} onSubmit={handleSubmit}>
@@ -72,7 +81,7 @@ function UsernameForm({ isChange, onDone }: { isChange: boolean; onDone: () => v
           className={`${styles.input} mono`}
           value={input}
           onChange={(e) => {
-            setInput(e.target.value);
+            setTyped(e.target.value);
             save.reset();
           }}
           placeholder="e.g. paulie0069"

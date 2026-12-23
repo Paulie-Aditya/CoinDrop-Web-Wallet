@@ -2,6 +2,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { checkUsername, fetchUsername, saveUsername, USERNAME_PATTERN } from "../../api/username";
 import type { UsernameStatus } from "../../api/types";
 import { queryClient, sessionKey } from "../../lib/queryClient";
+import { useSession } from "../auth/useSession";
+import { suggestUsernames } from "./suggestUsername";
 
 const usernameKey = ["wallet", "username"] as const;
 
@@ -18,6 +20,16 @@ export function useUsernameAvailability(name: string) {
     staleTime: 30_000,
     retry: false,
   });
+}
+
+/** A free username based on the signed-in name, or "" while looking or when there's none. */
+export function useSuggestedUsername(enabled: boolean): string {
+  const { user } = useSession();
+  const [first = "", second = ""] = enabled && user ? suggestUsernames(user.username, user.publicId) : [];
+  const firstCheck = useUsernameAvailability(first);
+  const secondCheck = useUsernameAvailability(firstCheck.data?.available === false ? second : "");
+  if (firstCheck.data?.available) return first;
+  return secondCheck.data?.available ? second : "";
 }
 
 export function useSaveUsername() {
