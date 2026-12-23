@@ -28,21 +28,18 @@ export function Login() {
           {AUTH_PROVIDERS.map((provider) => (
             <button
               key={provider.id}
-              className={`btn ${provider.enabled ? "btn--primary" : "btn--outline"} btn--block`}
+              className="btn btn--primary btn--block"
               onClick={() => startLogin(provider.id, from ? `/auth/callback?from=${encodeURIComponent(from)}` : "/auth/callback")}
-              disabled={!provider.enabled}
-              aria-disabled={!provider.enabled}
             >
               <BrandIcon name={provider.id} size={17} />
               Continue with {provider.label}
-              {!provider.enabled ? <span className={styles.soon}>Soon</span> : null}
             </button>
           ))}
         </div>
 
         <p className={styles.fine}>
-          Telegram and Google sign-in are on the way. Link them from the bot's{" "}
-          <code>/link</code> command in the meantime.
+          On Telegram? Send <code>/link</code> to the CoinDrop bot to connect your
+          Discord account, then log in with Discord here.
         </p>
       </div>
     </div>

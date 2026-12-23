@@ -15,15 +15,12 @@ export async function logout(): Promise<void> {
 export interface AuthProvider {
   id: AuthPlatform;
   label: string;
-  /** false while the backend integration is still being wired up */
-  enabled: boolean;
 }
 
+/** Only sign-ins the backend supports today. Telegram accounts get in by linking to Discord (the bot's /link). */
 export const AUTH_PROVIDERS: AuthProvider[] = [
-  { id: "discord", label: "Discord", enabled: true },
-  { id: "kick", label: "Kick", enabled: true },
-  { id: "telegram", label: "Telegram", enabled: false },
-  { id: "google", label: "Google", enabled: false },
+  { id: "discord", label: "Discord" },
+  { id: "kick", label: "Kick" },
 ];
 
 /** Full-page redirect into the backend OAuth flow. In mock mode we just flip
