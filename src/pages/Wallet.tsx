@@ -3,6 +3,7 @@ import { PageShell } from "../components/PageShell";
 import { Icon } from "../components/Icon";
 import { BalancesCard } from "../features/wallet/BalancesCard";
 import { ActivityCard } from "../features/wallet/ActivityCard";
+import { InstallCard } from "../features/pwa/InstallCard";
 import { Coachmarks, type CoachmarkStep } from "../features/onboarding/Coachmarks";
 import styles from "./Wallet.module.css";
 
@@ -47,6 +48,7 @@ const TOUR_STEPS: CoachmarkStep[] = [
 export function Wallet() {
   return (
     <PageShell>
+      <InstallCard />
       <div className={styles.actions}>
         <Link to="/wallet/send" className="btn btn--outline" data-coachmark="send">
           <Icon name="arrowUpRight" size={16} />

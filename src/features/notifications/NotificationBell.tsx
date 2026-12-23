@@ -11,6 +11,7 @@ import {
   useNotificationsList,
   useUnseenCount,
 } from "./useNotifications";
+import { PushToggle } from "./PushToggle";
 import styles from "./NotificationBell.module.css";
 
 const KIND_LABEL: Record<string, string> = {
@@ -142,6 +143,7 @@ export function NotificationBell() {
               </>
             )}
           </div>
+          <PushToggle />
         </div>
       )}
     </div>

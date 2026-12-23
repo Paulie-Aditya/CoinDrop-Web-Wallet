@@ -289,6 +289,12 @@ No body. Always `200 {"status": "seen"}` — safe to call on an already-seen or
 invalid id, silent no-op, never errors. The frontend calls this when the user
 clicks a row, not in bulk.
 
+## `GET` / `POST` / `DELETE /wallet/notifications/push`
+
+Deposit alerts for this device. `GET` returns `{"publicKey": "..."}`, or `null`
+while the backend has push off (the UI then hides the toggle). `POST` takes
+`PushSubscription.toJSON()`, `DELETE` takes `{"endpoint": "..."}`.
+
 ## `GET /wallet/deposits` *(shapes below are inferred, not yet confirmed live — prod 404s on this route as of 2026-09-28)*
 
 Deposit history. Query params (all optional): `currency`, `cursor`, `limit`.
