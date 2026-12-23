@@ -36,23 +36,6 @@
   gap: 0.6rem;
 }
 
-.providers :global(.btn) {
-  position: relative;
-}
-
-.soon {
-  position: absolute;
-  right: 0.7rem;
-  font-size: 0.65rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-300);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.1rem 0.4rem;
-}
-
 .fine {
   margin-top: 1.4rem;
   font-size: 0.78rem;
