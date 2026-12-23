@@ -184,7 +184,7 @@ function Editor({ data }: { data: OverlayData }) {
               {!data.kick.linked
                 ? "Link your Kick account so !tip in your chat reaches this balance."
                 : data.kick.installed
-                  ? `Ready. Viewers type ${data.kick.tipCommand} 5 usdc in your chat, with a message if they like. You or a mod can change the prefix there with ${data.kick.tipCommand.replace(/tip$/, "setprefix")}.`
+                  ? `Ready. Viewers type ${data.kick.tipCommand} 5 usdc in your chat, with a message if they like. ${prefixNote(data.kick.tipCommand)}`
                   : `Linked as ${data.kick.username ?? "your Kick account"}. Now add the bot to your chat.`}
             </p>
           </div>
@@ -303,6 +303,14 @@ function Editor({ data }: { data: OverlayData }) {
       <Coachmarks steps={TOUR_STEPS} storageKey="coindrop.tour.overlay.v1" label="Stream overlay tour" />
     </>
   );
+}
+
+/** The prefix is per channel. When it isn't the usual "!", say it was changed and how to undo it. */
+function prefixNote(tipCommand: string): string {
+  const setPrefix = tipCommand.replace(/tip$/, "setprefix");
+  return tipCommand === "!tip"
+    ? `You or a mod can change the prefix there with ${setPrefix}.`
+    : `Your channel's prefix was changed to ${tipCommand.replace(/ ?tip$/, "")}. To go back to !tip, type ${setPrefix} ! there.`;
 }
 
 function CopyLink({ value }: { value: string }) {
