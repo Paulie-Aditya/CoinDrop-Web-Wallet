@@ -1,54 +1,43 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { PageShell } from "../components/PageShell";
-import { Icon } from "../components/Icon";
+import { ActivityCard } from "../features/wallet/ActivityCard";
 import { DepositHistoryCard } from "../features/wallet/DepositHistoryCard";
+import { SwapHistoryCard } from "../features/wallet/SwapHistoryCard";
 import { WithdrawHistoryCard } from "../features/wallet/WithdrawHistoryCard";
 import cardStyles from "../features/wallet/cards.module.css";
 import styles from "./WalletActions.module.css";
 
-type Tab = "deposits" | "withdrawals";
+const TABS = [
+  { id: "tips", label: "Tips & drops", Card: ActivityCard },
+  { id: "deposits", label: "Deposits", Card: DepositHistoryCard },
+  { id: "withdrawals", label: "Withdrawals", Card: WithdrawHistoryCard },
+  { id: "swaps", label: "Swaps", Card: SwapHistoryCard },
+];
 
 export function History() {
-  const [tab, setTab] = useState<Tab>("deposits");
+  const [params, setParams] = useSearchParams();
+  const active = TABS.find((t) => t.id === params.get("tab")) ?? TABS[0];
 
   return (
     <PageShell>
-      <Link to="/wallet" className={styles.back}>
-        <Icon name="arrowLeft" size={15} />
-        Back to wallet
-      </Link>
+      <h1 className={styles.title}>Activity</h1>
 
-      <h1 className={styles.title}>History</h1>
-      <p className={styles.lede}>
-        Every deposit and withdrawal on your account, separate from the combined
-        activity feed.
-      </p>
-
-      <div className={cardStyles.segmented} role="tablist" aria-label="History type" style={{ marginTop: "1.25rem" }}>
-        <button
-          role="tab"
-          aria-selected={tab === "deposits"}
-          className={cardStyles.segment}
-          data-active={tab === "deposits"}
-          onClick={() => setTab("deposits")}
-        >
-          Deposits
-        </button>
-        <button
-          role="tab"
-          aria-selected={tab === "withdrawals"}
-          className={cardStyles.segment}
-          data-active={tab === "withdrawals"}
-          onClick={() => setTab("withdrawals")}
-        >
-          Withdrawals
-        </button>
+      <div className={`${cardStyles.segmented} ${cardStyles.tabs}`} role="group" aria-label="Kind of activity">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            aria-pressed={t === active}
+            className={cardStyles.segment}
+            data-active={t === active}
+            onClick={() => setParams({ tab: t.id }, { replace: true })}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      <div style={{ marginTop: "1.25rem" }}>
-        {tab === "deposits" ? <DepositHistoryCard /> : <WithdrawHistoryCard />}
-      </div>
+      <active.Card />
     </PageShell>
   );
 }

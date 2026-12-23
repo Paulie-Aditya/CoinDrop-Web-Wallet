@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { PageShell } from "../components/PageShell";
 import { Icon } from "../components/Icon";
@@ -45,7 +45,8 @@ export function Deposit() {
   // Only without the full list can a coin be missing from the picker.
   const canTypeSymbol = !currencies.data && !currencies.isPending;
 
-  const [symbol, setSymbol] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  const [symbol, setSymbol] = useState<string | null>(params.get("coin"));
   const [useCustom, setUseCustom] = useState(false);
   const [customSymbol, setCustomSymbol] = useState("");
 

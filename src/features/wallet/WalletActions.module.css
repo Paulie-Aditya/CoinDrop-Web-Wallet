@@ -1,0 +1,20 @@
+.actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 560px) {
+  .actions {
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+  }
+  .actions :global(.btn) {
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.7rem 0.2rem;
+    font-size: 0.8rem;
+  }
+}

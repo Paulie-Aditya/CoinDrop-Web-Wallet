@@ -15,6 +15,7 @@ export function useWithdrawConfirm() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["wallet", "balances"] });
       void queryClient.invalidateQueries({ queryKey: ["wallet", "transactions"] });
+      void queryClient.invalidateQueries({ queryKey: ["wallet", "withdrawals"] });
     },
   });
 }

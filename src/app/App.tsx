@@ -9,6 +9,7 @@ import { Send } from "../pages/Send";
 import { BulkSend } from "../pages/BulkSend";
 import { Deposit } from "../pages/Deposit";
 import { Withdraw } from "../pages/Withdraw";
+import { WithdrawStatus } from "../pages/WithdrawStatus";
 import { Swap } from "../pages/Swap";
 import { History } from "../pages/History";
 import { Overlay } from "../pages/Overlay";
@@ -67,6 +68,14 @@ export function App() {
           element={
             <RequireAuth>
               <Withdraw />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/wallet/withdraw/:id"
+          element={
+            <RequireAuth>
+              <WithdrawStatus />
             </RequireAuth>
           }
         />

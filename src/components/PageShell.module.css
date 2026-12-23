@@ -97,6 +97,13 @@
     calc(1.25rem + env(safe-area-inset-left));
 }
 
+/* room for the bottom bar */
+@media (max-width: 760px) {
+  .main {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+}
+
 @media (max-width: 560px) {
   .username,
   .logoutLabel {

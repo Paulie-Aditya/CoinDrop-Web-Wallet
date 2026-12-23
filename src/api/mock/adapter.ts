@@ -42,6 +42,7 @@ function transactionsPage(params: URLSearchParams): TransactionsResponse {
   const direction = params.get("direction"); // received | sent | all
   const currency = params.get("currency");
   const cursor = params.get("cursor");
+  const size = Number(params.get("limit")) || PAGE_SIZE;
 
   let rows: Transaction[] = MOCK_TRANSACTIONS;
   if (direction === "received") rows = rows.filter((t) => t.direction === "in");
@@ -49,8 +50,8 @@ function transactionsPage(params: URLSearchParams): TransactionsResponse {
   if (currency) rows = rows.filter((t) => t.symbol === currency);
 
   const start = cursor ? Number(cursor) : 0;
-  const slice = rows.slice(start, start + PAGE_SIZE);
-  const next = start + PAGE_SIZE;
+  const slice = rows.slice(start, start + size);
+  const next = start + size;
   return {
     transactions: slice,
     nextCursor: next < rows.length ? String(next) : null,

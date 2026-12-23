@@ -52,10 +52,13 @@ function markSeen(key: string): void {
 
 /** the step's element, or null if it isn't on the page or isn't visible (e.g. display: none at this width) */
 function findTarget(target: string): Element | null {
-  const el = document.querySelector(`[data-coachmark="${target}"]`);
-  if (!el) return null;
-  const r = el.getBoundingClientRect();
-  return r.width > 0 && r.height > 0 ? el : null;
+  const matches = [...document.querySelectorAll(`[data-coachmark="${target}"]`)];
+  return (
+    matches.find((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    }) ?? null
+  );
 }
 
 export function Coachmarks({ steps, storageKey, label }: CoachmarksProps) {

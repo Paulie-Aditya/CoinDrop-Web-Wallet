@@ -4,6 +4,7 @@ import { Icon } from "../components/Icon";
 import { Avatar } from "../components/Avatar";
 import { CopyButton } from "../components/CopyButton";
 import { CoinLoader } from "../components/CoinLoader";
+import { SupportLink } from "../components/SupportLink";
 import { useSession } from "../features/auth/useSession";
 import styles from "./WalletActions.module.css";
 
@@ -60,6 +61,14 @@ export function Profile() {
             </div>
           </>
         )}
+      </section>
+
+      <section className={styles.actions} style={{ marginTop: "1.25rem" }}>
+        <Link to="/overlay" className="btn btn--outline">
+          <Icon name="bell" size={16} />
+          Stream overlay
+        </Link>
+        <SupportLink />
       </section>
     </PageShell>
   );
