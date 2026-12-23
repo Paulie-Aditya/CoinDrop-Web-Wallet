@@ -1,7 +1,20 @@
-import { QueryClient } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { isUnauthenticated } from "../api/http";
 
+export const sessionKey = ["session"] as const;
+
+/** A 401 while signed in means the session ended. Check it again, so RequireAuth
+ *  sends them to log in rather than each card showing its own error. Signed-out
+ *  visitors (tip pages) are left alone, or this would repeat forever. */
+function onError(error: unknown): void {
+  if (isUnauthenticated(error) && queryClient.getQueryState(sessionKey)?.status === "success") {
+    void queryClient.invalidateQueries({ queryKey: sessionKey });
+  }
+}
+
 export const queryClient = new QueryClient({
+  queryCache: new QueryCache({ onError }),
+  mutationCache: new MutationCache({ onError }),
   defaultOptions: {
     queries: {
       retry: (failureCount, error) => {

@@ -10,6 +10,7 @@ import { parseBulkSendCsv, type BulkSendParseError } from "../lib/parseBulkSendC
 import { downloadCsv } from "../lib/exportCsv";
 import { useCurrency } from "../features/currency/CurrencyContext";
 import { useBalances } from "../features/wallet/useBalances";
+import { BalancesError } from "../features/wallet/BalancesError";
 import { useSendConfirm, useSendEstimate } from "../features/wallet/useSend";
 import styles from "./WalletActions.module.css";
 import cardStyles from "../features/wallet/cards.module.css";
@@ -175,7 +176,9 @@ export function BulkSend() {
         once, all in the same coin.
       </p>
 
-      {balances.isPending ? null : holdings.length === 0 ? (
+      {balances.isPending ? null : balances.isError && !balances.data ? (
+        <BalancesError balances={balances} />
+      ) : holdings.length === 0 ? (
         <section className={`panel ${styles.card}`}>
           <StateBlock title="Nothing to send">
             Get tipped in Discord, Telegram, or Kick, then come back here.

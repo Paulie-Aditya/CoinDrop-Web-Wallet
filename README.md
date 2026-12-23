@@ -40,7 +40,7 @@ runs against fake data with a fake login, no backend required. To use real
 data, set `VITE_API_URL` to a running backend and `VITE_USE_MOCK="false"` in
 `.env`.
 
-Other scripts: `npm run build`, `npm run lint`, `npm run preview`.
+Other scripts: `npm run build`, `npm run lint`, `npm test`, `npm run preview`.
 
 ## How it's built
 

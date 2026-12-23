@@ -4,7 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CoinLoader } from "../components/CoinLoader";
 import { StateBlock } from "../components/StateBlock";
 import { Button } from "../components/Button";
-import { useSession, sessionKey } from "../features/auth/useSession";
+import { useSession } from "../features/auth/useSession";
+import { sessionKey } from "../lib/queryClient";
 
 export function AuthCallback() {
   const [params] = useSearchParams();
