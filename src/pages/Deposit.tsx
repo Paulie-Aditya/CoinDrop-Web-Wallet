@@ -49,9 +49,8 @@ export function Deposit() {
   const [useCustom, setUseCustom] = useState(false);
   const [customSymbol, setCustomSymbol] = useState("");
 
-  const firstHeld = [...held.keys()].sort()[0] ?? null;
   const typing = canTypeSymbol && (useCustom || coins.length === 0);
-  const activeSymbol = typing ? customSymbol.trim().toUpperCase() || null : symbol ?? firstHeld;
+  const activeSymbol = typing ? customSymbol.trim().toUpperCase() || null : symbol;
   const deposit = useDepositAddress(activeSymbol);
 
   return (
@@ -127,7 +126,17 @@ export function Deposit() {
               </StateBlock>
             ) : deposit.data ? (
               <>
-                <p className="eyebrow">{deposit.data.chainName} address</p>
+                <div className={styles.warning} style={{ marginTop: 0, marginBottom: "1.1rem" }}>
+                  <Icon name="alertTriangle" size={16} />
+                  <div>
+                    <p className={styles.warningTitle}>Use the {deposit.data.chainName} network only</p>
+                    <p className={styles.warningBody}>
+                      Send only {deposit.data.symbol} to this address. Another coin, or {deposit.data.symbol} on a
+                      different network, won't be credited and may be lost.
+                    </p>
+                  </div>
+                </div>
+                <p className="eyebrow">Your {deposit.data.chainName} address</p>
                 <div className={styles.qr}>
                   <QRCodeSVG
                     value={deposit.data.address}
@@ -168,7 +177,9 @@ export function Deposit() {
               </>
             ) : null}
           </div>
-        ) : null}
+        ) : typing ? null : (
+          <p className={styles.hint}>Choose the coin you're sending to see its address.</p>
+        )}
       </section>
     </PageShell>
   );

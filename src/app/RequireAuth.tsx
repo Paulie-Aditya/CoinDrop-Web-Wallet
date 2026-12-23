@@ -6,7 +6,7 @@ import { StateBlock } from "../components/StateBlock";
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
-  const { isPending, isAuthenticated, unauthenticated, error, refetch } = useSession();
+  const { isPending, isAuthenticated, unauthenticated, expired, error, refetch } = useSession();
 
   if (isPending) return <CoinLoader label="Checking your session" />;
 
@@ -23,7 +23,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }
 
   if (unauthenticated || !isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search, expired }} />;
   }
 
   return <>{children}</>;

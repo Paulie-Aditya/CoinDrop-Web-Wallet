@@ -5,7 +5,7 @@ import { PageShell } from "../components/PageShell";
 import { Icon } from "../components/Icon";
 import { StateBlock } from "../components/StateBlock";
 import { toApiError } from "../api/http";
-import { formatUnits, formatUnitsPlain, parseUnits } from "../lib/format";
+import { cleanAmount, formatUnits, formatUnitsPlain, toUnits } from "../lib/format";
 import { useDebounced } from "../lib/useDebounced";
 import { queryClient } from "../lib/queryClient";
 import { useCurrency } from "../features/currency/CurrencyContext";
@@ -17,19 +17,13 @@ import {
   useSwapAssets,
   useSwapConfirm,
 } from "../features/wallet/useSwap";
+import { BalancesError } from "../features/wallet/BalancesError";
 import { SwapStatusPanel } from "../features/wallet/SwapStatusPanel";
 import { SwapHistoryCard } from "../features/wallet/SwapHistoryCard";
 import { CoinMark, CoinPicker, type PickerCoin } from "../features/wallet/CoinPicker";
 import { ROUTE_NAME, chainIconsFor, chainKey, etaLabel, feeLabel, routeLabel } from "../features/wallet/swapLabels";
 import type { SwapAsset, SwapQuote } from "../api/types";
 import styles from "./Swap.module.css";
-
-/** Smallest units for a typed amount, or null when there's nothing to price. */
-function unitsOf(amount: string, decimals: number): string | null {
-  if (!/^\d*\.?\d+$/.test(amount.trim())) return null;
-  const units = parseUnits(amount, decimals);
-  return /[1-9]/.test(units) ? units : null;
-}
 
 /** A fiat amount turned into a coin amount string, e.g. "0.00412000…", or "" if it can't be priced. */
 function coinFromFiat(fiat: string, fiatPerCoin: number, decimals: number): string {
@@ -143,7 +137,7 @@ export function Swap() {
   const fiatSymbol = currencySymbol(fiatCode);
 
   const coinAmount = inFiat && from ? coinFromFiat(amount, fiatPerCoin, from.decimals) : amount;
-  const units = !from ? null : maxed ? (/[1-9]/.test(balance) ? balance : null) : unitsOf(coinAmount, from.decimals);
+  const units = !from ? null : maxed ? (/[1-9]/.test(balance) ? balance : null) : toUnits(coinAmount, from.decimals);
   const tooMuch = units !== null && BigInt(units) > BigInt(balance);
   const settled = useDebounced(units, 600);
   const input =
@@ -299,6 +293,8 @@ export function Swap() {
               {toApiError(assets.error).message}
             </StateBlock>
           </section>
+        ) : balances.isError && !balances.data ? (
+          <BalancesError balances={balances} />
         ) : holdings.length === 0 ? (
           <section className={`${styles.glass} ${styles.statusCard}`}>
             <StateBlock title="Nothing to swap yet">
@@ -335,8 +331,8 @@ export function Swap() {
                     className={styles.amount}
                     value={amount}
                     onChange={(e) => {
-                      const next = e.target.value.replace(",", ".");
-                      if (inFiat ? /^\d*\.?\d{0,2}$/.test(next) : /^\d*\.?\d*$/.test(next)) {
+                      const next = cleanAmount(e.target.value, inFiat ? 2 : from?.decimals ?? 18);
+                      if (next !== null) {
                         setAmount(next);
                         setMaxed(false);
                         setNotice(null);

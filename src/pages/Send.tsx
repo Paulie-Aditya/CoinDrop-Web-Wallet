@@ -6,11 +6,14 @@ import { Button } from "../components/Button";
 import { StateBlock } from "../components/StateBlock";
 import { SuccessCheck } from "../components/SuccessCheck";
 import { toApiError } from "../api/http";
-import { formatUnits, formatUnitsPlain, parseUnits } from "../lib/format";
+import { formatUnits, toUnits } from "../lib/format";
 import { useCountdown } from "../lib/useCountdown";
 import { useCurrency } from "../features/currency/CurrencyContext";
 import { useBalances } from "../features/wallet/useBalances";
 import { useSendConfirm, useSendEstimate } from "../features/wallet/useSend";
+import { AmountField } from "../features/wallet/AmountField";
+import { exceedsBalance } from "../features/wallet/exceedsBalance";
+import { BalancesError } from "../features/wallet/BalancesError";
 import type { SendEstimate, SendRecipient } from "../api/types";
 import cardStyles from "../features/wallet/cards.module.css";
 import styles from "./WalletActions.module.css";
@@ -84,25 +87,17 @@ export function Send() {
   const activeSymbol = symbol || holdings[0]?.symbol || "";
   const selected = holdings.find((b) => b.symbol === activeSymbol);
 
-  // live USD hint while typing, priced off the cached balance snapshot —
-  // not a quote, just a rough sense of scale before requesting the real one
-  const heldUnits = selected ? Number(formatUnitsPlain(selected.amount, selected.decimals)) : 0;
-  const pricePerUnit =
-    selected?.usdValue && heldUnits > 0 ? Number(selected.usdValue) / heldUnits : null;
-  const typedAmount = Number(amount);
-  const estimatedUsd =
-    pricePerUnit !== null && Number.isFinite(typedAmount) && typedAmount > 0
-      ? typedAmount * pricePerUnit
-      : null;
+  const units = selected ? toUnits(amount, selected.decimals) : null;
+  const canReview = units !== null && !exceedsBalance(amount, selected);
 
   function requestEstimate() {
-    if (!selected || !recipient) return;
-    estimateMutation.reset();
+    if (!recipient || units === null) return;
+    confirmMutation.reset();
     estimateMutation.mutate(
       {
         ...recipient,
         symbol: activeSymbol,
-        amount: parseUnits(amount.trim(), selected.decimals),
+        amount: units,
       },
       {
         onSuccess: (data) => {
@@ -128,6 +123,7 @@ export function Send() {
   function startOver() {
     setEstimate(null);
     setExpiresAt(null);
+    estimateMutation.reset();
     setSent(false);
     confirmMutation.reset();
   }
@@ -176,7 +172,9 @@ export function Send() {
         .
       </p>
 
-      {balances.isPending ? null : holdings.length === 0 ? (
+      {balances.isPending ? null : balances.isError && !balances.data ? (
+        <BalancesError balances={balances} />
+      ) : holdings.length === 0 ? (
         <section className={`panel ${styles.card}`}>
           <StateBlock title="Nothing to send">
             Get tipped in Discord, Telegram, or Kick, then come back here.
@@ -264,49 +262,19 @@ export function Send() {
             )}
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="snd-amount">
-              Amount
-            </label>
-            <div className={styles.row}>
-              <input
-                id="snd-amount"
-                className={styles.input}
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0.00"
-                inputMode="decimal"
-                required
-              />
-              {selected && (
-                <button
-                  type="button"
-                  className="btn btn--ghost btn--sm"
-                  onClick={() => setAmount(formatUnitsPlain(selected.amount, selected.decimals))}
-                >
-                  Max
-                </button>
-              )}
-            </div>
-            {estimatedUsd !== null && (
-              <span className={styles.hint}>≈ {money(estimatedUsd)}</span>
-            )}
-            {selected && (
-              <span className={styles.hint}>
-                You hold {formatUnitsPlain(selected.amount, selected.decimals)} {selected.symbol}
-              </span>
-            )}
-          </div>
+          <AmountField id="snd-amount" coin={selected} value={amount} onChange={setAmount} />
 
           {estimateMutation.isError && (
-            <p className={styles.error}>{toApiError(estimateMutation.error).message}</p>
+            <p className={styles.error} role="alert">
+              {toApiError(estimateMutation.error).message}
+            </p>
           )}
 
           <div className={styles.actions}>
             <Button
               type="submit"
               variant="primary"
-              disabled={estimateMutation.isPending || !recipient}
+              disabled={estimateMutation.isPending || !recipient || !canReview}
             >
               {estimateMutation.isPending ? "Looking up…" : "Review"}
             </Button>
@@ -366,14 +334,21 @@ export function Send() {
             )}
           </div>
 
-          {confirmMutation.isError && (
-            <p className={styles.error}>{toApiError(confirmMutation.error).message}</p>
+          {(estimateMutation.isError || confirmMutation.isError) && (
+            <p className={styles.error} role="alert">
+              {toApiError(estimateMutation.error ?? confirmMutation.error).message}
+            </p>
           )}
 
           <div className={styles.actions}>
             {expired ? (
-              <Button type="button" variant="primary" onClick={requestEstimate}>
-                Get a new quote
+              <Button
+                type="button"
+                variant="primary"
+                onClick={requestEstimate}
+                disabled={estimateMutation.isPending}
+              >
+                {estimateMutation.isPending ? "Getting a new quote…" : "Get a new quote"}
               </Button>
             ) : (
               <Button

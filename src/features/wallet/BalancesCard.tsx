@@ -86,7 +86,7 @@ export function BalancesCard() {
           {isPending ? (
             <span className="skeleton" style={{ display: "block", width: 180, height: 38, marginTop: 6 }} />
           ) : (
-            <p className={styles.total}>{money(data?.totalUsd ?? "0")}</p>
+            <p className={styles.total}>{data ? money(data.totalUsd) : "—"}</p>
           )}
         </div>
         <div className={styles.headActions}>
@@ -168,11 +168,19 @@ export function BalancesCard() {
       )}
 
       <div className={styles.body}>
+        {isError && data && (
+          <p className={styles.hiddenNote} role="alert">
+            Couldn't refresh, so these balances may be out of date.{" "}
+            <button type="button" className={styles.linkButton} onClick={() => void refetch()}>
+              Try again
+            </button>
+          </p>
+        )}
         {isPending ? (
           <SkeletonRows />
-        ) : isError ? (
-          <StateBlock tone="error" title="Couldn't load balances" onRetry={() => void refetch()}>
-            {toApiError(error).message}
+        ) : isError && !data ? (
+          <StateBlock tone="error" title="Couldn't load your balances" onRetry={() => void refetch()}>
+            Your coins aren't affected, we just can't show them right now. {toApiError(error).message}
           </StateBlock>
         ) : balances.length === 0 ? (
           <StateBlock title="No balances yet">
@@ -203,7 +211,7 @@ export function BalancesCard() {
             ))}
           </ul>
         )}
-        {!isPending && !isError && hiddenCount > 0 && shown.length > 0 && (
+        {hiddenCount > 0 && shown.length > 0 && (
           <p className={styles.hiddenNote}>
             {hiddenCount} {hiddenCount === 1 ? "coin" : "coins"} hidden ·{" "}
             <button type="button" className={styles.linkButton} onClick={() => setPicking(true)}>

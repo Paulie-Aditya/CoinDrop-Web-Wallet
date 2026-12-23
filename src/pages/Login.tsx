@@ -10,7 +10,7 @@ import styles from "./Login.module.css";
 export function Login() {
   const location = useLocation();
   const { isPending, isAuthenticated } = useSession();
-  const from = (location.state as { from?: string } | null)?.from;
+  const { from, expired } = (location.state ?? {}) as { from?: string; expired?: boolean };
 
   if (isPending) return <CoinLoader label="Checking your session" />;
   if (isAuthenticated) return <Navigate to={from ?? "/wallet"} replace />;
@@ -27,8 +27,9 @@ export function Login() {
           </div>
           <h1 className={styles.title}>Log in to your wallet</h1>
           <p className={styles.lede}>
-            Use the same account you use with the CoinDrop bot. Your balances carry
-            straight over.
+            {expired
+              ? "You've been signed out. Log in again and you'll go back to where you were."
+              : "Use the same account you use with the CoinDrop bot. Your balances carry straight over."}
           </p>
 
           <div className={styles.providers}>

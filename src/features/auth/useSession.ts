@@ -1,8 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchSession } from "../../api/auth";
 import { isUnauthenticated } from "../../api/http";
-
-export const sessionKey = ["session"] as const;
+import { sessionKey } from "../../lib/queryClient";
 
 export function useSession() {
   const query = useQuery({
@@ -15,9 +14,12 @@ export function useSession() {
   const unauthenticated = isUnauthenticated(query.error);
 
   return {
-    user: query.data ?? null,
+    // a session that ended still has its last user cached
+    user: unauthenticated ? null : (query.data ?? null),
     isPending: query.isPending,
-    isAuthenticated: !!query.data,
+    isAuthenticated: !!query.data && !unauthenticated,
+    /** was signed in on this page, then the session ended */
+    expired: !!query.data && unauthenticated,
     /** a real 401 vs. a network/server error we couldn't classify */
     unauthenticated,
     error: query.error && !unauthenticated ? query.error : null,
