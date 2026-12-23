@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { NavLinks } from "./NavLinks";
 import { Wordmark } from "./Wordmark";
 import { Avatar } from "./Avatar";
 import { Icon } from "./Icon";
@@ -37,6 +38,7 @@ export function PageShell({ children }: { children: ReactNode }) {
             <Wordmark size={20} />
           </Link>
 
+          {user && <NavLinks place="header" />}
           {user ? (
             <div className={styles.user}>
               <div className={styles.currencyWrap}>
@@ -76,6 +78,7 @@ export function PageShell({ children }: { children: ReactNode }) {
       <HolidayGarland />
 
       <main className={styles.main}>{children}</main>
+      {user && <NavLinks place="bottom" />}
     </div>
   );
 }

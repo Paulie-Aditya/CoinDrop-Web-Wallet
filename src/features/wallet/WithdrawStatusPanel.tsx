@@ -30,6 +30,7 @@ export function WithdrawStatusPanel({ id }: WithdrawStatusPanelProps) {
     if (data?.status === "done" || data?.status === "failed") {
       void queryClient.invalidateQueries({ queryKey: ["wallet", "balances"] });
       void queryClient.invalidateQueries({ queryKey: ["wallet", "transactions"] });
+      void queryClient.invalidateQueries({ queryKey: ["wallet", "withdrawals"] });
     }
   }, [data?.status]);
 

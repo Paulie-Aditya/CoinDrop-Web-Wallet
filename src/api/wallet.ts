@@ -36,6 +36,8 @@ export interface TransactionQuery {
   filter: TxFilter;
   currency: string | null;
   cursor: string | null;
+  /** at most 100 */
+  limit?: number;
 }
 
 export async function fetchTransactions(
@@ -45,6 +47,7 @@ export async function fetchTransactions(
   if (query.filter !== "all") params.direction = query.filter;
   if (query.currency) params.currency = query.currency;
   if (query.cursor) params.cursor = query.cursor;
+  if (query.limit) params.limit = String(query.limit);
   const { data } = await http.get<TransactionsResponse>("/wallet/transactions", {
     params,
   });

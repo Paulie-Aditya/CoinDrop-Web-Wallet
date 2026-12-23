@@ -21,8 +21,9 @@ Telegram — one shared balance across all three, managed from this wallet.
   quote before anything actually moves, then live status until it's done
 - **Notifications** — a bell in the header for deposits landing on your
   account, independent of the bot's own Discord/Telegram DMs
-- **History** — dedicated deposit and withdrawal history, separate from the
-  combined activity feed
+- **Activity page** — tips and drops, deposits, withdrawals and swaps in tabs.
+  Tips can be filtered by date and exported in full as a CSV; each withdrawal
+  has its own page (`/wallet/withdraw/<id>`)
 - **Profile** — your CoinDrop ID, the number other users need to send you
   coins
 - **Login** — Discord today; Telegram and Google are already built into the

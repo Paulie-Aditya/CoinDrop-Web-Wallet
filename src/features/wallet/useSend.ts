@@ -5,7 +5,8 @@ import type { SendEstimateInput } from "../../api/types";
 
 export function useSendEstimate() {
   return useMutation({
-    mutationFn: (input: SendEstimateInput) => estimateSend(input),
+    // stamped on arrival, to know when the server will stop accepting it
+    mutationFn: async (input: SendEstimateInput) => ({ ...(await estimateSend(input)), quotedAt: Date.now() }),
   });
 }
 

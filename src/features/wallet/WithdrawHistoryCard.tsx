@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { StateBlock } from "../../components/StateBlock";
 import { Icon } from "../../components/Icon";
 import { Button } from "../../components/Button";
@@ -6,6 +7,7 @@ import { absoluteTime, formatUnits, relativeTime } from "../../lib/format";
 import { toApiError } from "../../api/http";
 import { useCurrency } from "../currency/CurrencyContext";
 import type { WithdrawStatusValue } from "../../api/types";
+import { SkeletonRows } from "./SkeletonRows";
 import { useBalances } from "./useBalances";
 import { useWithdrawHistory } from "./useHistory";
 import styles from "./cards.module.css";
@@ -62,7 +64,7 @@ export function WithdrawHistoryCard() {
 
       <div className={styles.body}>
         {query.isPending ? (
-          <SkeletonRows />
+          <SkeletonRows count={4} />
         ) : query.isError ? (
           <StateBlock
             tone="error"
@@ -79,47 +81,38 @@ export function WithdrawHistoryCard() {
           <>
             <ul className={styles.rows}>
               {rows.map((w) => (
-                <li key={w.id} className={styles.row}>
-                  <span className={styles.dirIcon} data-dir="out" aria-hidden="true">
-                    <Icon name="arrowUpRight" size={16} />
-                  </span>
-                  <span className={styles.rowMain}>
-                    <span className={styles.rowTitle}>
-                      Withdrawal
-                      {w.explorerUrl && (
-                        <a
-                          href={w.explorerUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className={styles.rowLink}
-                          aria-label="View on explorer"
-                        >
-                          <Icon name="external" size={13} />
-                        </a>
-                      )}
+                <li key={w.id} className={styles.rowItem}>
+                  <Link to={`/wallet/withdraw/${w.id}`} className={`${styles.row} ${styles.rowButton}`}>
+                    <span className={styles.dirIcon} data-dir="out" aria-hidden="true">
+                      <Icon name="arrowUpRight" size={16} />
                     </span>
-                    <span className={styles.rowMeta}>
-                      <span style={{ color: STATUS_COLOR[w.status] }}>
-                        {STATUS_LABEL[w.status]}
+                    <span className={styles.rowMain}>
+                      <span className={styles.rowTitle}>
+                        Withdrawal
                       </span>
-                      {w.createdAt && (
-                        <>
-                          {" · "}
-                          <time dateTime={w.createdAt} title={absoluteTime(w.createdAt)}>
-                            {relativeTime(w.createdAt)}
-                          </time>
-                        </>
-                      )}
+                      <span className={styles.rowMeta}>
+                        <span style={{ color: STATUS_COLOR[w.status] }}>
+                          {STATUS_LABEL[w.status]}
+                        </span>
+                        {w.createdAt && (
+                          <>
+                            {" · "}
+                            <time dateTime={w.createdAt} title={absoluteTime(w.createdAt)}>
+                              {relativeTime(w.createdAt)}
+                            </time>
+                          </>
+                        )}
+                      </span>
                     </span>
-                  </span>
-                  <span className={styles.rowAmount}>
-                    <span className="mono" style={{ color: "var(--neg)" }}>
-                      −{formatUnits(w.sendAmount, w.decimals)} {w.currency}
+                    <span className={styles.rowAmount}>
+                      <span className="mono" style={{ color: "var(--neg)" }}>
+                        −{formatUnits(w.sendAmount, w.decimals)} {w.currency}
+                      </span>
+                      <span className={`${styles.rowMeta} mono`}>
+                        {money(w.sendAmountUsd)}
+                      </span>
                     </span>
-                    <span className={`${styles.rowMeta} mono`}>
-                      {money(w.sendAmountUsd)}
-                    </span>
-                  </span>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -139,25 +132,5 @@ export function WithdrawHistoryCard() {
         )}
       </div>
     </section>
-  );
-}
-
-function SkeletonRows() {
-  return (
-    <ul className={styles.rows}>
-      {Array.from({ length: 4 }).map((_, i) => (
-        <li key={i} className={styles.row}>
-          <span className="skeleton" style={{ width: 32, height: 32, borderRadius: "50%" }} />
-          <span className={styles.rowMain}>
-            <span className="skeleton" style={{ width: 140, height: 13 }} />
-            <span className="skeleton" style={{ width: 70, height: 11, marginTop: 6 }} />
-          </span>
-          <span className={styles.rowAmount}>
-            <span className="skeleton" style={{ width: 104, height: 13 }} />
-            <span className="skeleton" style={{ width: 56, height: 11, marginTop: 6 }} />
-          </span>
-        </li>
-      ))}
-    </ul>
   );
 }

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { PageShell } from "../components/PageShell";
 import { Icon } from "../components/Icon";
@@ -103,7 +103,8 @@ export function Swap() {
   const assets = useSwapAssets();
   const confirm = useSwapConfirm();
 
-  const [fromSymbol, setFromSymbol] = useState("");
+  const [params] = useSearchParams();
+  const [fromSymbol, setFromSymbol] = useState(params.get("coin") ?? "");
   const [toSymbol, setToSymbol] = useState("");
   const [amount, setAmount] = useState("");
   // Type the amount in the coin, or in the display currency (converted at the balance's price).
