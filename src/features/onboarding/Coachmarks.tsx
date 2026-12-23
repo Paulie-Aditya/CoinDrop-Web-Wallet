@@ -12,6 +12,8 @@ interface CoachmarksProps {
   steps: CoachmarkStep[];
   /** localStorage key — bump the suffix if the tour changes enough to re-show it */
   storageKey: string;
+  /** what screen readers call the tour */
+  label: string;
 }
 
 interface Rect {
@@ -56,7 +58,7 @@ function findTarget(target: string): Element | null {
   return r.width > 0 && r.height > 0 ? el : null;
 }
 
-export function Coachmarks({ steps, storageKey }: CoachmarksProps) {
+export function Coachmarks({ steps, storageKey, label }: CoachmarksProps) {
   const [active, setActive] = useState(() => !seen(storageKey));
   const [stepIndex, setStepIndex] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
@@ -182,7 +184,7 @@ export function Coachmarks({ steps, storageKey }: CoachmarksProps) {
   );
 
   return (
-    <div className={styles.overlay} role="dialog" aria-label="Wallet tour">
+    <div className={styles.overlay} role="dialog" aria-label={label}>
       {/* clicking the dimmed page dismisses the tour rather than silently
           swallowing the click */}
       <div className={styles.backdrop} onClick={finish} aria-hidden="true" />
