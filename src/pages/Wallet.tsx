@@ -79,7 +79,7 @@ export function Wallet() {
         <ActivityCard />
       </div>
 
-      <Coachmarks steps={TOUR_STEPS} storageKey="coindrop.tour.wallet.v1" />
+      <Coachmarks steps={TOUR_STEPS} storageKey="coindrop.tour.wallet.v1" label="Wallet tour" />
     </PageShell>
   );
 }

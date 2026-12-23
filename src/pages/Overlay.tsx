@@ -16,11 +16,40 @@ import {
 import { OverlayStage } from "../features/overlay/OverlayStage";
 import { SAMPLE_DROP, SAMPLE_TIP } from "../features/overlay/sample";
 import { playSound } from "../features/overlay/sounds";
+import { Coachmarks, type CoachmarkStep } from "../features/onboarding/Coachmarks";
 import styles from "./WalletActions.module.css";
 import own from "./Overlay.module.css";
 
 const KEY = ["wallet", "overlay"] as const;
 const SAVE_AFTER_MS = 500;
+
+const TOUR_STEPS: CoachmarkStep[] = [
+  {
+    target: "overlay-link",
+    title: "Start with your link",
+    body: "Copy it, then paste it into a Browser source in OBS or Streamlabs. Dragging it in doesn't work. Keep it private.",
+  },
+  {
+    target: "overlay-test",
+    title: "Check that it works",
+    body: "Once the link is in OBS, send a test alert. It shows up within a few seconds.",
+  },
+  {
+    target: "overlay-tip-page",
+    title: "Give viewers a way to tip",
+    body: "This link is for your viewers, not for OBS. Put it in your channel description.",
+  },
+  {
+    target: "overlay-kick",
+    title: "Tips from Kick chat",
+    body: "If you stream on Kick, link your account and add the bot here. Viewers can then tip from your chat.",
+  },
+  {
+    target: "overlay-preview",
+    title: "Make it yours",
+    body: "Try other looks and sounds, or add a tip goal. OBS updates by itself.",
+  },
+];
 
 export function Overlay() {
   const query = useQuery({ queryKey: KEY, queryFn: fetchOverlay, refetchOnWindowFocus: "always" });
@@ -114,7 +143,7 @@ function Editor({ data }: { data: OverlayData }) {
         </ol>
         <div className={styles.actions}>
           <CopyLink value={link} />
-          <Button onClick={() => test.mutate()} disabled={test.isPending}>Send a test alert</Button>
+          <Button onClick={() => test.mutate()} disabled={test.isPending} data-coachmark="overlay-test">Send a test alert</Button>
         </div>
         <p className={styles.hint} role="status">
           {test.isError
@@ -141,14 +170,14 @@ function Editor({ data }: { data: OverlayData }) {
 
       <section className={`panel ${styles.card}`}>
         <h2 className={own.heading}>Where tips come from</h2>
-        <div className={own.source}>
+        <div className={own.source} data-coachmark="overlay-tip-page">
           <div>
             <p className={own.sourceName}>Your tip page</p>
             <p className={styles.hint}>For viewers on any platform, not for OBS. Put it in your channel description: {tipLink}</p>
           </div>
           <CopyButton value={tipLink} label="Copy tip page" />
         </div>
-        <div className={own.source}>
+        <div className={own.source} data-coachmark="overlay-kick">
           <div>
             <p className={own.sourceName}>Kick chat</p>
             <p className={styles.hint}>
@@ -270,6 +299,8 @@ function Editor({ data }: { data: OverlayData }) {
         </div>
         {reset.isError && <p className={styles.error}>{toApiError(reset.error).message}</p>}
       </section>
+
+      <Coachmarks steps={TOUR_STEPS} storageKey="coindrop.tour.overlay.v1" label="Stream overlay tour" />
     </>
   );
 }
@@ -280,6 +311,7 @@ function CopyLink({ value }: { value: string }) {
     <>
       <Button
         variant="primary"
+        data-coachmark="overlay-link"
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(value);
@@ -309,7 +341,7 @@ function Preview({ settings, joinCommand }: { settings: OverlaySettings; joinCom
     return () => watch.disconnect();
   }, []);
   return (
-    <div ref={box} className={own.preview} role="img" aria-label="Preview of your alert">
+    <div ref={box} className={own.preview} data-coachmark="overlay-preview" role="img" aria-label="Preview of your alert">
       <div className={own.canvas} style={{ transform: `scale(${scale})` }}>
         <OverlayStage settings={settings} tip={SAMPLE_TIP} goalRaisedUsd={settings.goalUsd * 0.4} drop={joinCommand ? { ...SAMPLE_DROP, command: joinCommand } : null} />
       </div>
