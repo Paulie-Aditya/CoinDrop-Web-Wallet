@@ -3,6 +3,7 @@ import { CoinChip } from "../../components/CoinChip";
 import { CoinLoader } from "../../components/CoinLoader";
 import { Icon } from "../../components/Icon";
 import { StateBlock } from "../../components/StateBlock";
+import { SupportLink } from "../../components/SupportLink";
 import { SuccessCheck } from "../../components/SuccessCheck";
 import { toApiError } from "../../api/http";
 import { formatUnits } from "../../lib/format";
@@ -98,11 +99,14 @@ export function SwapStatusPanel({ id }: { id: number }) {
 
   if (data.status === "needs_review") {
     return (
-      <StateBlock tone="error" title="This swap needs a manual check">
-        Something unusual happened while swapping {formatUnits(data.amountIn, data.fromDecimals)}{" "}
-        {data.fromSymbol}. Support will review it and credit your balance. Reach out with swap #{data.id} if
-        you have questions.
-      </StateBlock>
+      <div style={{ display: "grid", justifyItems: "center" }}>
+        <StateBlock tone="error" title="This swap needs a manual check">
+          Something unusual happened while swapping {formatUnits(data.amountIn, data.fromDecimals)}{" "}
+          {data.fromSymbol}. Support will review it and credit your balance. Reach out with swap #{data.id} if
+          you have questions.
+        </StateBlock>
+        <SupportLink className="btn btn--outline btn--sm" />
+      </div>
     );
   }
 

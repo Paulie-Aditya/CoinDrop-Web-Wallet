@@ -1,8 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { checkUsername, fetchUsername, saveUsername, USERNAME_PATTERN } from "../../api/username";
 import type { UsernameStatus } from "../../api/types";
-import { queryClient } from "../../lib/queryClient";
-import { sessionKey } from "../auth/useSession";
+import { queryClient, sessionKey } from "../../lib/queryClient";
 
 const usernameKey = ["wallet", "username"] as const;
 

@@ -11,6 +11,8 @@
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
+  /* under the status bar when installed on iOS */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
 .headerInner {
@@ -91,7 +93,15 @@
   width: 100%;
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 1.75rem 1.25rem 4rem;
+  padding: 1.75rem calc(1.25rem + env(safe-area-inset-right)) calc(4rem + env(safe-area-inset-bottom))
+    calc(1.25rem + env(safe-area-inset-left));
+}
+
+/* room for the bottom bar */
+@media (max-width: 760px) {
+  .main {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
 }
 
 @media (max-width: 560px) {

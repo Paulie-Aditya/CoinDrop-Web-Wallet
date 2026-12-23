@@ -110,6 +110,27 @@
   margin-top: 0.2rem;
 }
 
+.recents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.recent {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-deep);
+  font-size: 0.85rem;
+}
+.recent small {
+  color: var(--ink-300);
+}
+.recent:hover,
+.recent[aria-pressed="true"] {
+  border-color: var(--gold);
+}
+
 /* address / memo display */
 .addressBlock {
   margin-top: 1.25rem;
@@ -123,6 +144,17 @@
   padding: 0.75rem 0.9rem;
   background: var(--bg-deep);
   border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+/* stays black on white, margin included: many scanners can't read a tinted or inverted code */
+.qr {
+  margin: 0.75rem 0 1rem;
+  display: flex;
+  justify-content: center;
+}
+.qr svg {
+  display: block;
   border-radius: var(--r);
 }
 

@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { NavLinks } from "./NavLinks";
 import { Wordmark } from "./Wordmark";
 import { Avatar } from "./Avatar";
 import { Icon } from "./Icon";
@@ -7,6 +8,9 @@ import { useSession } from "../features/auth/useSession";
 import { useLogout } from "../features/auth/useLogout";
 import { useCurrency } from "../features/currency/CurrencyContext";
 import { NotificationBell } from "../features/notifications/NotificationBell";
+import { HolidayGarland, HolidayScene } from "../features/holiday/Holiday";
+import { syncPush } from "../features/notifications/push";
+import { useAppResume } from "../features/pwa/useAppResume";
 import styles from "./PageShell.module.css";
 
 let currencyNames: Intl.DisplayNames | null = null;
@@ -23,10 +27,20 @@ function currencyName(code: string): string | undefined {
   }
 }
 
+let syncedFor: string | null = null;
+
 export function PageShell({ children }: { children: ReactNode }) {
   const { user } = useSession();
   const logout = useLogout();
   const { code, setCode, codes } = useCurrency();
+  const userId = user?.id ?? null;
+
+  useAppResume();
+  useEffect(() => {
+    if (!userId || syncedFor === userId) return; // once per sign-in, not per page
+    syncedFor = userId;
+    void syncPush().catch(() => {});
+  }, [userId]);
 
   return (
     <div className={styles.shell}>
@@ -36,6 +50,7 @@ export function PageShell({ children }: { children: ReactNode }) {
             <Wordmark size={20} />
           </Link>
 
+          {user && <NavLinks place="header" />}
           {user ? (
             <div className={styles.user}>
               <div className={styles.currencyWrap}>
@@ -61,6 +76,7 @@ export function PageShell({ children }: { children: ReactNode }) {
               </Link>
               <button
                 className="btn btn--ghost btn--sm"
+                aria-label="Log out"
                 onClick={() => logout.mutate()}
                 disabled={logout.isPending}
               >
@@ -71,8 +87,11 @@ export function PageShell({ children }: { children: ReactNode }) {
           ) : null}
         </div>
       </header>
+      <HolidayScene amount={0.6} />
+      <HolidayGarland />
 
       <main className={styles.main}>{children}</main>
+      {user && <NavLinks place="bottom" />}
     </div>
   );
 }

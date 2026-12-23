@@ -6,7 +6,10 @@ import { formatUnits } from "../../lib/format";
 import { toApiError } from "../../api/http";
 import { useCurrency } from "../currency/CurrencyContext";
 import type { Balance } from "../../api/types";
+import { CoinSheet } from "./CoinSheet";
+import { SkeletonRows } from "./SkeletonRows";
 import { useBalances } from "./useBalances";
+import { WalletActions } from "./WalletActions";
 import styles from "./cards.module.css";
 
 function sortByValue(a: Balance, b: Balance) {
@@ -48,11 +51,13 @@ export function BalancesCard() {
   const { hidden, save } = useHiddenCoins();
   const [picking, setPicking] = useState(false);
   const [search, setSearch] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
 
   const balances = (data?.balances ?? [])
     .filter((b) => /[1-9]/.test(b.amount))
     .slice()
     .sort(sortByValue);
+  const openCoin = balances.find((b) => b.symbol === open);
   const shown = balances.filter((b) => !hidden.has(b.symbol));
   const hiddenCount = balances.length - shown.length;
 
@@ -86,25 +91,10 @@ export function BalancesCard() {
           {isPending ? (
             <span className="skeleton" style={{ display: "block", width: 180, height: 38, marginTop: 6 }} />
           ) : (
-            <p className={styles.total}>{money(data?.totalUsd ?? "0")}</p>
+            <p className={styles.total}>{data ? money(data.totalUsd) : "—"}</p>
           )}
         </div>
         <div className={styles.headActions}>
-          {balances.length > 1 && (
-            <button
-              type="button"
-              className="btn btn--ghost btn--sm"
-              onClick={() => {
-                setPicking((v) => !v);
-                setSearch("");
-              }}
-              aria-expanded={picking}
-              aria-controls="balances-picker"
-            >
-              {picking ? "Done" : "Choose coins"}
-              {!picking && <Icon name="chevronDown" size={14} />}
-            </button>
-          )}
           <button
             className="btn btn--ghost btn--sm"
             onClick={() => void refetch()}
@@ -115,6 +105,27 @@ export function BalancesCard() {
           </button>
         </div>
       </header>
+
+      <WalletActions />
+
+      {balances.length > 1 && (
+        <div className={styles.listHead}>
+          <p className="eyebrow">Your coins</p>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={() => {
+              setPicking((v) => !v);
+              setSearch("");
+            }}
+            aria-expanded={picking}
+            aria-controls="balances-picker"
+          >
+            {picking ? "Done" : "Choose coins"}
+            {!picking && <Icon name="chevronDown" size={14} />}
+          </button>
+        </div>
+      )}
 
       {picking && (
         <div id="balances-picker" className={styles.picker}>
@@ -168,11 +179,19 @@ export function BalancesCard() {
       )}
 
       <div className={styles.body}>
+        {isError && data && (
+          <p className={styles.hiddenNote} role="alert">
+            Couldn't refresh, so these balances may be out of date.{" "}
+            <button type="button" className={styles.linkButton} onClick={() => void refetch()}>
+              Try again
+            </button>
+          </p>
+        )}
         {isPending ? (
-          <SkeletonRows />
-        ) : isError ? (
-          <StateBlock tone="error" title="Couldn't load balances" onRetry={() => void refetch()}>
-            {toApiError(error).message}
+          <SkeletonRows count={5} />
+        ) : isError && !data ? (
+          <StateBlock tone="error" title="Couldn't load your balances" onRetry={() => void refetch()}>
+            Your coins aren't affected, we just can't show them right now. {toApiError(error).message}
           </StateBlock>
         ) : balances.length === 0 ? (
           <StateBlock title="No balances yet">
@@ -187,23 +206,26 @@ export function BalancesCard() {
         ) : (
           <ul className={styles.rows}>
             {shown.map((b) => (
-              <li key={b.currencyId} className={styles.row}>
-                <CoinChip symbol={b.symbol} />
-                <span className={styles.rowMain}>
-                  <span className={styles.rowTitle}>{b.name}</span>
-                  <span className={styles.rowMeta}>{b.symbol}</span>
-                </span>
-                <span className={styles.rowAmount}>
-                  <span className="mono">
-                    {formatUnits(b.amount, b.decimals)} {b.symbol}
+              <li key={b.currencyId} className={styles.rowItem}>
+                <button type="button" className={`${styles.row} ${styles.rowButton}`} onClick={() => setOpen(b.symbol)}>
+                  <CoinChip symbol={b.symbol} />
+                  <span className={styles.rowMain}>
+                    <span className={styles.rowTitle}>{b.name}</span>
+                    {/* the backend has no names, only symbols: the network says more than the symbol twice */}
+                    <span className={styles.rowMeta}>{(b.name === b.symbol && b.chainName) || b.symbol}</span>
                   </span>
-                  <span className={`${styles.rowMeta} mono`}>{money(b.usdValue)}</span>
-                </span>
+                  <span className={styles.rowAmount}>
+                    <span className="mono">
+                      {formatUnits(b.amount, b.decimals)} {b.symbol}
+                    </span>
+                    <span className={`${styles.rowMeta} mono`}>{money(b.usdValue)}</span>
+                  </span>
+                </button>
               </li>
             ))}
           </ul>
         )}
-        {!isPending && !isError && hiddenCount > 0 && shown.length > 0 && (
+        {hiddenCount > 0 && shown.length > 0 && (
           <p className={styles.hiddenNote}>
             {hiddenCount} {hiddenCount === 1 ? "coin" : "coins"} hidden ·{" "}
             <button type="button" className={styles.linkButton} onClick={() => setPicking(true)}>
@@ -212,26 +234,7 @@ export function BalancesCard() {
           </p>
         )}
       </div>
+      {openCoin && <CoinSheet coin={openCoin} onClose={() => setOpen(null)} />}
     </section>
-  );
-}
-
-function SkeletonRows() {
-  return (
-    <ul className={styles.rows}>
-      {Array.from({ length: 5 }).map((_, i) => (
-        <li key={i} className={styles.row}>
-          <span className="skeleton" style={{ width: 36, height: 36, borderRadius: "50%" }} />
-          <span className={styles.rowMain}>
-            <span className="skeleton" style={{ width: 96, height: 13 }} />
-            <span className="skeleton" style={{ width: 40, height: 11, marginTop: 6 }} />
-          </span>
-          <span className={styles.rowAmount}>
-            <span className="skeleton" style={{ width: 110, height: 13 }} />
-            <span className="skeleton" style={{ width: 64, height: 11, marginTop: 6 }} />
-          </span>
-        </li>
-      ))}
-    </ul>
   );
 }

@@ -41,17 +41,35 @@ export function formatUnitsPlain(amount: string, decimals: number): string {
   return negative && body !== "0" ? `-${body}` : body;
 }
 
-/** Inverse of formatUnits(Plain): "0.5", 8 -> "50000000" (smallest-unit integer string). */
+/** What an amount field should hold after an edit, or null to refuse the edit.
+ *  A comma counts as a decimal point: many phone keyboards only have a comma, and
+ *  dropping it would turn 0,001 into 1. */
+export function cleanAmount(raw: string, decimals: number): string | null {
+  let text = raw.replace(/\s/g, "");
+  // Pasted with thousands separators ("1,234.56"). One comma alone ("1,234") could mean
+  // either, so it stays a decimal point: the smaller amount, and visible in the field.
+  const grouped = /^\d{1,3}(,\d{3})+\.\d*$/.test(text) || /^\d{1,3}(,\d{3}){2,}$/.test(text);
+  text = grouped ? text.replaceAll(",", "") : text.replace(",", ".");
+  if (!/^\d*\.?\d*$/.test(text)) return null;
+  const [whole, frac] = text.split(".");
+  if (frac === undefined || decimals === 0) return whole;
+  return `${whole}.${frac.slice(0, decimals)}`;
+}
+
+/** A typed amount in smallest units, or null when it isn't a positive amount. */
+export function toUnits(amount: string, decimals: number): string | null {
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(amount.trim())) return null;
+  const units = parseUnits(amount, decimals);
+  return units === "0" ? null : units;
+}
+
+/** Inverse of formatUnits(Plain): "0.5", 8 -> "50000000" (smallest-unit integer string).
+ *  Throws on anything but a plain decimal: a wrong guess here moves the wrong amount. */
 export function parseUnits(display: string, decimals: number): string {
   const trimmed = display.trim();
-  if (!trimmed) return "0";
-  const negative = trimmed.startsWith("-");
-  const unsigned = negative ? trimmed.slice(1) : trimmed;
-  const [wholeRaw = "", fracRaw = ""] = unsigned.split(".");
-  const whole = wholeRaw.replace(/\D/g, "") || "0";
-  const frac = fracRaw.replace(/\D/g, "").slice(0, decimals).padEnd(decimals, "0");
-  const digits = (whole + frac).replace(/^0+(?=\d)/, "") || "0";
-  return negative && digits !== "0" ? `-${digits}` : digits;
+  if (!/^\d*\.?\d*$/.test(trimmed)) throw new RangeError(`Not a plain amount: "${display}"`);
+  const [whole = "", frac = ""] = trimmed.split(".");
+  return (whole + frac.slice(0, decimals).padEnd(decimals, "0")).replace(/^0+(?=\d)/, "") || "0";
 }
 
 const usdFmt = new Intl.NumberFormat("en-US", {

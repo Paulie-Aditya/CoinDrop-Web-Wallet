@@ -13,7 +13,7 @@ import { useSession } from "../features/auth/useSession";
 import { useCurrency } from "../features/currency/CurrencyContext";
 import { useBalances } from "../features/wallet/useBalances";
 import { useSendConfirm, useSendEstimate } from "../features/wallet/useSend";
-import { formatUnits, formatUnitsPlain, parseUnits } from "../lib/format";
+import { cleanAmount, formatUnits, formatUnitsPlain, parseUnits } from "../lib/format";
 import { useCountdown } from "../lib/useCountdown";
 import styles from "./WalletActions.module.css";
 import own from "./Overlay.module.css";
@@ -174,7 +174,7 @@ function TipForm({ owner }: { owner: TipPageOwner }) {
       </div>
       <div className={styles.field}>
         <label className={styles.label} htmlFor="tip-amount">Amount</label>
-        <input id="tip-amount" className={styles.input} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" inputMode="decimal" autoComplete="off" required />
+        <input id="tip-amount" className={styles.input} value={amount} onChange={(e) => setAmount((now) => cleanAmount(e.target.value, coin.decimals) ?? now)} placeholder="0.00" inputMode="decimal" autoComplete="off" required />
         {price > 0 && (
           <div className={own.chips}>
             {QUICK_USD.filter((v) => v / price <= held).map((v) => (

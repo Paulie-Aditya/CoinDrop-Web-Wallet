@@ -67,7 +67,7 @@ export function SwapHistoryCard() {
   return (
     <section className={styles.card}>
       <header className={styles.head}>
-        <p className="eyebrow">Recent swaps</p>
+        <p className="eyebrow">Swaps</p>
       </header>
       <div className={styles.body}>
         {query.isPending ? null : query.isError ? (

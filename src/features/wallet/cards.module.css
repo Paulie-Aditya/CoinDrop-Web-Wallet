@@ -1,5 +1,6 @@
 .card {
-  background: var(--panel);
+  /* Solid, so nothing drifting behind the page at a holiday shows among the numbers */
+  background: linear-gradient(var(--panel), var(--panel)), var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   overflow: hidden;
@@ -31,6 +32,13 @@
   display: flex;
   align-items: center;
   gap: 0.25rem;
+}
+
+.listHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.65rem 0 1.25rem;
 }
 
 /* coin picker ------------------------------------------- */
@@ -137,6 +145,15 @@
   background: var(--panel);
 }
 
+/* a row that opens something: the divider moves to the <li> around it */
+.rowItem + .rowItem {
+  border-top: 1px solid var(--line);
+}
+.rowButton {
+  width: 100%;
+  text-align: left;
+}
+
 .rowMain {
   display: flex;
   flex-direction: column;
@@ -150,16 +167,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.rowLink {
-  display: inline-flex;
-  margin-left: 0.4rem;
-  color: var(--ink-300);
-  vertical-align: middle;
-}
-.rowLink:hover {
-  color: var(--ink);
 }
 
 .rowMeta {
@@ -225,6 +232,23 @@
   font-weight: 600;
 }
 
+.tabs {
+  display: flex;
+  margin: 1.25rem 0;
+  max-width: 28rem;
+}
+.tabs .segment {
+  flex: 1;
+  padding-inline: 0.4rem;
+  white-space: nowrap;
+}
+
+.exportError {
+  width: 100%;
+  font-size: 0.82rem;
+  color: var(--neg);
+}
+
 .selectWrap {
   position: relative;
   display: inline-flex;
@@ -287,10 +311,6 @@
 }
 
 @media (max-width: 560px) {
-  .head {
-    flex-direction: column;
-    gap: 0.75rem;
-  }
   .filters {
     width: 100%;
   }

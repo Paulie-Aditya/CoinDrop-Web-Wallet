@@ -4,6 +4,7 @@ import { CoinLoader } from "../../components/CoinLoader";
 import { StateBlock } from "../../components/StateBlock";
 import { Icon } from "../../components/Icon";
 import { CopyButton } from "../../components/CopyButton";
+import { SupportLink } from "../../components/SupportLink";
 import { SuccessCheck } from "../../components/SuccessCheck";
 import { toApiError } from "../../api/http";
 import { queryClient } from "../../lib/queryClient";
@@ -29,6 +30,7 @@ export function WithdrawStatusPanel({ id }: WithdrawStatusPanelProps) {
     if (data?.status === "done" || data?.status === "failed") {
       void queryClient.invalidateQueries({ queryKey: ["wallet", "balances"] });
       void queryClient.invalidateQueries({ queryKey: ["wallet", "transactions"] });
+      void queryClient.invalidateQueries({ queryKey: ["wallet", "withdrawals"] });
     }
   }, [data?.status]);
 
@@ -119,8 +121,12 @@ export function WithdrawStatusPanel({ id }: WithdrawStatusPanelProps) {
       <div className={styles.doneWrap}>
         <StateBlock tone="error" title="Withdrawal failed">
           Something went wrong broadcasting this withdrawal. Your balance isn't
-          automatically refunded — contact support with withdrawal ID {data.id}.
+          automatically refunded, so send us withdrawal ID {data.id} and we'll look into it.
         </StateBlock>
+        <div className={styles.actions} style={{ justifyContent: "center", marginBottom: "0.75rem" }}>
+          <CopyButton value={String(data.id)} label="Copy withdrawal ID" />
+          <SupportLink className="btn btn--outline btn--sm" />
+        </div>
         <Link to="/wallet" className="btn btn--primary">
           Back to wallet
         </Link>

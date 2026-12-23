@@ -1,19 +1,21 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { useRef, useState, type FormEvent } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { PageShell } from "../components/PageShell";
 import { Icon } from "../components/Icon";
 import { Button } from "../components/Button";
 import { StateBlock } from "../components/StateBlock";
 import { toApiError } from "../api/http";
-import { formatUnits, formatUnitsPlain, parseUnits } from "../lib/format";
+import { formatUnits, toUnits } from "../lib/format";
 import { useCountdown } from "../lib/useCountdown";
 import { useCurrency } from "../features/currency/CurrencyContext";
 import { useBalances, useCurrencies } from "../features/wallet/useBalances";
 import { CoinField } from "../features/wallet/CoinField";
 import { chainIconsFor } from "../features/wallet/swapLabels";
 import { useWithdrawConfirm, useWithdrawEstimate } from "../features/wallet/useWithdraw";
-import { WithdrawStatusPanel } from "../features/wallet/WithdrawStatusPanel";
-import type { WithdrawEstimate } from "../api/types";
+import { AmountField } from "../features/wallet/AmountField";
+import { exceedsBalance } from "../features/wallet/exceedsBalance";
+import { BalancesError } from "../features/wallet/BalancesError";
+import type { WithdrawEstimate, WithdrawEstimateInput } from "../api/types";
 import styles from "./WalletActions.module.css";
 
 const MEMO_HINT_SYMBOLS = new Set(["WAX", "WAXP", "XRP", "XLM"]);
@@ -33,14 +35,16 @@ export function Withdraw() {
   const currencies = useCurrencies();
   const chainIcons = chainIconsFor(currencies.data ?? holdings);
 
-  const [symbol, setSymbol] = useState<string>("");
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const [symbol, setSymbol] = useState(params.get("coin") ?? "");
   const [toAddress, setToAddress] = useState("");
   const [amount, setAmount] = useState("");
   const [memo, setMemo] = useState("");
 
   const [estimate, setEstimate] = useState<WithdrawEstimate | null>(null);
+  const confirming = useRef(false);
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
-  const [withdrawalId, setWithdrawalId] = useState<string | null>(null);
 
   const remaining = useCountdown(expiresAt);
   const expired = estimate !== null && remaining <= 0;
@@ -48,71 +52,52 @@ export function Withdraw() {
   const estimateMutation = useWithdrawEstimate();
   const confirmMutation = useWithdrawConfirm();
 
-  const activeSymbol = symbol || holdings[0]?.symbol || "";
-  const selected = holdings.find((b) => b.symbol === activeSymbol);
+  // If the chosen coin is gone, choose again: never a different coin for the same amount.
+  const selected = symbol ? holdings.find((b) => b.symbol === symbol) : holdings[0];
+  const activeSymbol = selected?.symbol ?? "";
 
-  // live USD hint while typing, priced off the cached balance snapshot —
-  // not a quote, just a rough sense of scale before requesting the real one
-  const heldUnits = selected ? Number(formatUnitsPlain(selected.amount, selected.decimals)) : 0;
-  const pricePerUnit =
-    selected?.usdValue && heldUnits > 0 ? Number(selected.usdValue) / heldUnits : null;
-  const typedAmount = Number(amount);
-  const estimatedUsd =
-    pricePerUnit !== null && Number.isFinite(typedAmount) && typedAmount > 0
-      ? typedAmount * pricePerUnit
-      : null;
+  const units = selected ? toUnits(amount, selected.decimals) : null;
+  const canReview = units !== null && !exceedsBalance(amount, selected);
 
-  function requestEstimate() {
-    if (!selected) return;
-    const decimals = selected.decimals;
-    estimateMutation.reset();
-    estimateMutation.mutate(
-      {
-        symbol: activeSymbol,
-        toAddress: toAddress.trim(),
-        amount: parseUnits(amount.trim(), decimals),
-        memo: memo.trim() || undefined,
+  function requestEstimate(input: WithdrawEstimateInput) {
+    confirmMutation.reset();
+    estimateMutation.mutate(input, {
+      onSuccess: (data) => {
+        setEstimate(data);
+        setExpiresAt(Date.now() + data.expiresInSeconds * 1000);
       },
-      {
-        onSuccess: (data) => {
-          setEstimate(data);
-          setExpiresAt(Date.now() + data.expiresInSeconds * 1000);
-        },
-      },
-    );
+    });
   }
 
   function handleReview(e: FormEvent) {
     e.preventDefault();
-    requestEstimate();
+    if (!canReview || !selected) return;
+    requestEstimate({
+      symbol: selected.symbol,
+      toAddress: toAddress.trim(),
+      amount: units,
+      memo: memo.trim() || undefined,
+    });
   }
 
   function handleConfirm() {
-    if (!estimate) return;
+    // The button only disables a moment later: a double click would show the second,
+    // refused confirm instead of the withdrawal that went through.
+    if (!estimate || confirming.current) return;
+    confirming.current = true;
     confirmMutation.mutate(estimate.token, {
-      onSuccess: (data) => setWithdrawalId(data.id),
+      onSuccess: (data) => navigate(`/wallet/withdraw/${data.id}`, { replace: true }),
+      onSettled: () => {
+        confirming.current = false;
+      },
     });
   }
 
   function startOver() {
     setEstimate(null);
     setExpiresAt(null);
-    setWithdrawalId(null);
+    estimateMutation.reset();
     confirmMutation.reset();
-  }
-
-  if (withdrawalId) {
-    return (
-      <PageShell>
-        <Link to="/wallet" className={styles.back}>
-          <Icon name="arrowLeft" size={15} />
-          Back to wallet
-        </Link>
-        <section className={`panel ${styles.card}`}>
-          <WithdrawStatusPanel id={withdrawalId} />
-        </section>
-      </PageShell>
-    );
   }
 
   return (
@@ -128,7 +113,9 @@ export function Withdraw() {
         before confirming — withdrawals can't be undone.
       </p>
 
-      {balances.isPending ? null : holdings.length === 0 ? (
+      {balances.isPending ? null : balances.isError && !balances.data ? (
+        <BalancesError balances={balances} />
+      ) : holdings.length === 0 ? (
         <section className={`panel ${styles.card}`}>
           <StateBlock title="Nothing to withdraw">
             Get tipped in Discord, Telegram, or Kick, then come back here.
@@ -170,43 +157,15 @@ export function Withdraw() {
               value={toAddress}
               onChange={(e) => setToAddress(e.target.value)}
               placeholder="Paste the receiving address"
+              autoCapitalize="off"
+              autoCorrect="off"
+              autoComplete="off"
+              spellCheck={false}
               required
             />
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="wd-amount">
-              Amount
-            </label>
-            <div className={styles.row}>
-              <input
-                id="wd-amount"
-                className={styles.input}
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0.00"
-                inputMode="decimal"
-                required
-              />
-              {selected && (
-                <button
-                  type="button"
-                  className="btn btn--ghost btn--sm"
-                  onClick={() => setAmount(formatUnitsPlain(selected.amount, selected.decimals))}
-                >
-                  Max
-                </button>
-              )}
-            </div>
-            {estimatedUsd !== null && (
-              <span className={styles.hint}>≈ {money(estimatedUsd)}</span>
-            )}
-            {selected && (
-              <span className={styles.hint}>
-                You hold {formatUnitsPlain(selected.amount, selected.decimals)} {selected.symbol}
-              </span>
-            )}
-          </div>
+          <AmountField id="wd-amount" coin={selected} value={amount} onChange={setAmount} />
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="wd-memo">
@@ -227,11 +186,13 @@ export function Withdraw() {
           </div>
 
           {estimateMutation.isError && (
-            <p className={styles.error}>{toApiError(estimateMutation.error).message}</p>
+            <p className={styles.error} role="alert">
+              {toApiError(estimateMutation.error).message}
+            </p>
           )}
 
           <div className={styles.actions}>
-            <Button type="submit" variant="primary" disabled={estimateMutation.isPending}>
+            <Button type="submit" variant="primary" disabled={estimateMutation.isPending || !canReview}>
               {estimateMutation.isPending ? "Getting quote…" : "Review withdrawal"}
             </Button>
           </div>
@@ -319,14 +280,21 @@ export function Withdraw() {
             )}
           </div>
 
-          {confirmMutation.isError && (
-            <p className={styles.error}>{toApiError(confirmMutation.error).message}</p>
+          {(estimateMutation.isError || confirmMutation.isError) && (
+            <p className={styles.error} role="alert">
+              {toApiError(estimateMutation.error ?? confirmMutation.error).message}
+            </p>
           )}
 
           <div className={styles.actions}>
             {expired ? (
-              <Button type="button" variant="primary" onClick={requestEstimate}>
-                Get a new quote
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => estimateMutation.variables && requestEstimate(estimateMutation.variables)}
+                disabled={estimateMutation.isPending}
+              >
+                {estimateMutation.isPending ? "Getting a new quote…" : "Get a new quote"}
               </Button>
             ) : (
               <Button

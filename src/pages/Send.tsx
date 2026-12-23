@@ -1,17 +1,24 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { useRef, useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { PageShell } from "../components/PageShell";
 import { Icon } from "../components/Icon";
 import { Button } from "../components/Button";
 import { StateBlock } from "../components/StateBlock";
 import { SuccessCheck } from "../components/SuccessCheck";
 import { toApiError } from "../api/http";
-import { formatUnits, formatUnitsPlain, parseUnits } from "../lib/format";
-import { useCountdown } from "../lib/useCountdown";
+import { formatUnits, toUnits } from "../lib/format";
 import { useCurrency } from "../features/currency/CurrencyContext";
-import { useBalances } from "../features/wallet/useBalances";
+import { useSession } from "../features/auth/useSession";
+import { useBalances, useCurrencies } from "../features/wallet/useBalances";
+import { CoinField } from "../features/wallet/CoinField";
+import { chainIconsFor } from "../features/wallet/swapLabels";
+import { readRecents, saveRecent } from "../features/wallet/recents";
+import { afterFailedConfirm, quoteIsStale, sameSend } from "../features/wallet/sendSafety";
 import { useSendConfirm, useSendEstimate } from "../features/wallet/useSend";
-import type { SendEstimate, SendRecipient } from "../api/types";
+import { AmountField } from "../features/wallet/AmountField";
+import { exceedsBalance } from "../features/wallet/exceedsBalance";
+import { BalancesError } from "../features/wallet/BalancesError";
+import type { SendEstimate, SendEstimateInput, SendRecipient } from "../api/types";
 import { normalizeUsername, USERNAME_PATTERN } from "../api/username";
 import cardStyles from "../features/wallet/cards.module.css";
 import styles from "./WalletActions.module.css";
@@ -69,71 +76,86 @@ export function Send() {
   const balances = useBalances();
   const holdings = (balances.data?.balances ?? []).filter((b) => /[1-9]/.test(b.amount));
 
-  const [symbol, setSymbol] = useState<string>("");
+  const { user } = useSession();
+  const currencies = useCurrencies();
+  const [params] = useSearchParams();
+
+  const [symbol, setSymbol] = useState(params.get("coin") ?? "");
   const [recipientKind, setRecipientKind] = useState<RecipientKind>("coindrop");
   const [recipientInput, setRecipientInput] = useState("");
   const kind = RECIPIENT_KINDS.find((k) => k.id === recipientKind)!;
   const recipient = toRecipient(recipientKind, recipientInput);
   const [amount, setAmount] = useState("");
 
-  const [estimate, setEstimate] = useState<SendEstimate | null>(null);
-  const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [estimate, setEstimate] = useState<(SendEstimate & { quotedAt: number }) | null>(null);
+  // The refreshed quote wasn't the send they had approved, so they're asked again.
+  const [changed, setChanged] = useState(false);
   const [sent, setSent] = useState(false);
-
-  const remaining = useCountdown(expiresAt);
-  const expired = estimate !== null && remaining <= 0;
+  const sending = useRef(false);
 
   const estimateMutation = useSendEstimate();
   const confirmMutation = useSendConfirm();
 
-  const activeSymbol = symbol || holdings[0]?.symbol || "";
-  const selected = holdings.find((b) => b.symbol === activeSymbol);
+  // If the chosen coin is gone, choose again: never a different coin for the same amount.
+  const selected = symbol ? holdings.find((b) => b.symbol === symbol) : holdings[0];
+  const recents = user ? readRecents(user.id) : [];
 
-  // live USD hint while typing, priced off the cached balance snapshot —
-  // not a quote, just a rough sense of scale before requesting the real one
-  const heldUnits = selected ? Number(formatUnitsPlain(selected.amount, selected.decimals)) : 0;
-  const pricePerUnit =
-    selected?.usdValue && heldUnits > 0 ? Number(selected.usdValue) / heldUnits : null;
-  const typedAmount = Number(amount);
-  const estimatedUsd =
-    pricePerUnit !== null && Number.isFinite(typedAmount) && typedAmount > 0
-      ? typedAmount * pricePerUnit
-      : null;
+  const units = selected ? toUnits(amount, selected.decimals) : null;
+  const canReview = units !== null && !exceedsBalance(amount, selected);
+  const busy = estimateMutation.isPending || confirmMutation.isPending;
+  const failure = confirmMutation.isError ? afterFailedConfirm(toApiError(confirmMutation.error).status) : null;
 
-  function requestEstimate() {
-    if (!selected || !recipient) return;
-    estimateMutation.reset();
-    estimateMutation.mutate(
-      {
-        ...recipient,
-        symbol: activeSymbol,
-        amount: parseUnits(amount.trim(), selected.decimals),
-      },
-      {
-        onSuccess: (data) => {
-          setEstimate(data);
-          setExpiresAt(Date.now() + data.expiresInSeconds * 1000);
-        },
-      },
-    );
+  async function getEstimate(input: SendEstimateInput) {
+    try {
+      const fresh = await estimateMutation.mutateAsync(input);
+      setEstimate(fresh);
+      return fresh;
+    } catch {
+      return null; // shown from estimateMutation.error
+    }
   }
 
   function handleReview(e: FormEvent) {
     e.preventDefault();
-    requestEstimate();
+    if (!canReview || !recipient || !selected) return;
+    void getEstimate({ ...recipient, symbol: selected.symbol, amount: units });
   }
 
-  function handleConfirm() {
-    if (!estimate) return;
-    confirmMutation.mutate(estimate.token, {
-      onSuccess: () => setSent(true),
-    });
+  /** The server only accepts a quote for a short while. There's no price to lock in here,
+   *  so an old one is replaced without asking, as long as it's still the same send. Only
+   *  ever before the first confirm: afterwards the coins may already have moved. */
+  async function handleConfirm() {
+    const input = estimateMutation.variables; // exactly what was asked for the first time
+    // The button only disables a moment later, and a second click could get its own quote.
+    if (!estimate || !input || sending.current) return;
+    sending.current = true;
+    try {
+      let approved = estimate;
+      if (quoteIsStale(estimate)) {
+        const fresh = await getEstimate(input);
+        if (!fresh) return;
+        if (!sameSend(estimate, fresh)) {
+          setChanged(true);
+          return;
+        }
+        approved = fresh;
+      }
+      setChanged(false);
+      await confirmMutation.mutateAsync(approved.token);
+      if (user) saveRecent(user.id, { publicId: approved.toPublicId, username: approved.toUsername });
+      setSent(true);
+    } catch {
+      /* shown from confirmMutation.error */
+    } finally {
+      sending.current = false;
+    }
   }
 
   function startOver() {
     setEstimate(null);
-    setExpiresAt(null);
+    setChanged(false);
     setSent(false);
+    estimateMutation.reset();
     confirmMutation.reset();
   }
 
@@ -181,7 +203,9 @@ export function Send() {
         .
       </p>
 
-      {balances.isPending ? null : holdings.length === 0 ? (
+      {balances.isPending ? null : balances.isError && !balances.data ? (
+        <BalancesError balances={balances} />
+      ) : holdings.length === 0 ? (
         <section className={`panel ${styles.card}`}>
           <StateBlock title="Nothing to send">
             Get tipped in Discord, Telegram, or Kick, then come back here.
@@ -193,21 +217,24 @@ export function Send() {
             <label className={styles.label} htmlFor="snd-symbol">
               Coin
             </label>
-            <select
+            <CoinField
               id="snd-symbol"
-              className={styles.select}
-              value={activeSymbol}
-              onChange={(e) => {
-                setSymbol(e.target.value);
+              title="Send"
+              coins={holdings.map((b) => ({
+                symbol: b.symbol,
+                chainName: b.chainName ?? "",
+                chainId: b.chainId ?? undefined,
+                isToken: b.isToken,
+                decimals: b.decimals,
+                balance: b.amount,
+              }))}
+              value={selected?.symbol ?? null}
+              onChange={(next) => {
+                setSymbol(next);
                 setAmount("");
               }}
-            >
-              {holdings.map((b) => (
-                <option key={b.symbol} value={b.symbol}>
-                  {b.symbol}
-                </option>
-              ))}
-            </select>
+              chainIcons={chainIconsFor(currencies.data ?? holdings)}
+            />
           </div>
 
           <div className={styles.field}>
@@ -269,49 +296,42 @@ export function Send() {
             )}
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="snd-amount">
-              Amount
-            </label>
-            <div className={styles.row}>
-              <input
-                id="snd-amount"
-                className={styles.input}
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0.00"
-                inputMode="decimal"
-                required
-              />
-              {selected && (
-                <button
-                  type="button"
-                  className="btn btn--ghost btn--sm"
-                  onClick={() => setAmount(formatUnitsPlain(selected.amount, selected.decimals))}
-                >
-                  Max
-                </button>
-              )}
+          {recents.length > 0 && (
+            <div className={styles.field}>
+              <span className={styles.label}>Recent</span>
+              <div className={styles.recents}>
+                {recents.map((r) => (
+                  <button
+                    key={r.publicId}
+                    type="button"
+                    className={styles.recent}
+                    aria-pressed={recipientKind === "coindrop" && recipientInput === r.publicId}
+                    onClick={() => {
+                      setRecipientKind("coindrop");
+                      setRecipientInput(r.publicId);
+                      estimateMutation.reset();
+                    }}
+                  >
+                    {r.username} <small className="mono">{r.publicId}</small>
+                  </button>
+                ))}
+              </div>
             </div>
-            {estimatedUsd !== null && (
-              <span className={styles.hint}>≈ {money(estimatedUsd)}</span>
-            )}
-            {selected && (
-              <span className={styles.hint}>
-                You hold {formatUnitsPlain(selected.amount, selected.decimals)} {selected.symbol}
-              </span>
-            )}
-          </div>
+          )}
+
+          <AmountField id="snd-amount" coin={selected} value={amount} onChange={setAmount} />
 
           {estimateMutation.isError && (
-            <p className={styles.error}>{toApiError(estimateMutation.error).message}</p>
+            <p className={styles.error} role="alert">
+              {toApiError(estimateMutation.error).message}
+            </p>
           )}
 
           <div className={styles.actions}>
             <Button
               type="submit"
               variant="primary"
-              disabled={estimateMutation.isPending || !recipient}
+              disabled={estimateMutation.isPending || !recipient || !canReview}
             >
               {estimateMutation.isPending ? "Looking up…" : "Review"}
             </Button>
@@ -363,40 +383,36 @@ export function Send() {
             </div>
           </div>
 
-          <div className={styles.countdown} data-expired={expired}>
-            {expired ? (
-              <span>This quote has expired.</span>
-            ) : (
-              <span>Quote expires in {remaining}s</span>
-            )}
-          </div>
-
-          {confirmMutation.isError && (
-            <p className={styles.error}>{toApiError(confirmMutation.error).message}</p>
+          {changed && (
+            <p className={styles.error} role="alert">
+              These details changed since you last looked. Check them, then confirm again.
+            </p>
+          )}
+          {estimateMutation.isError && (
+            <p className={styles.error} role="alert">
+              {toApiError(estimateMutation.error).message}
+            </p>
+          )}
+          {failure && (
+            <p className={styles.error} role="alert">
+              {failure === "unknown"
+                ? "We didn't get an answer, so this may already have been sent. Check your activity before sending again."
+                : toApiError(confirmMutation.error).message}
+            </p>
           )}
 
           <div className={styles.actions}>
-            {expired ? (
-              <Button type="button" variant="primary" onClick={requestEstimate}>
-                Get a new quote
+            {failure === "unknown" ? (
+              <Link to="/wallet/history" className="btn btn--primary">
+                Check activity
+              </Link>
+            ) : failure !== "refused" ? (
+              <Button type="button" variant="primary" onClick={() => void handleConfirm()} disabled={busy}>
+                {busy ? "Sending…" : "Confirm send"}
               </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="primary"
-                onClick={handleConfirm}
-                disabled={confirmMutation.isPending}
-              >
-                {confirmMutation.isPending ? "Sending…" : "Confirm send"}
-              </Button>
-            )}
-            <Button
-              type="button"
-              variant="outline"
-              onClick={startOver}
-              disabled={confirmMutation.isPending}
-            >
-              Cancel
+            ) : null}
+            <Button type="button" variant="outline" onClick={startOver} disabled={busy}>
+              {failure ? "Start again" : "Cancel"}
             </Button>
           </div>
         </section>

@@ -20,9 +20,15 @@ Telegram — one shared balance across all three, managed from this wallet.
 - **Withdraw** — a two-step flow: review the fee breakdown and a 30-second
   quote before anything actually moves, then live status until it's done
 - **Notifications** — a bell in the header for deposits landing on your
-  account, independent of the bot's own Discord/Telegram DMs
-- **History** — dedicated deposit and withdrawal history, separate from the
-  combined activity feed
+  account, independent of the bot's own Discord/Telegram DMs. Each device can
+  also turn on alerts that arrive while the wallet is closed
+- **Installable** — add it to a phone's home screen and it opens full screen
+  like an app. iPhones only allow alerts once it's installed. `public/sw.js`
+  handles alerts and the offline page, and never caches balances or code; it
+  only runs in production builds
+- **Activity page** — tips and drops, deposits, withdrawals and swaps in tabs.
+  Tips can be filtered by date and exported in full as a CSV; each withdrawal
+  has its own page (`/wallet/withdraw/<id>`)
 - **Profile** — your CoinDrop ID, the number other users need to send you
   coins
 - **Login** — Discord today; Telegram and Google are already built into the
@@ -40,7 +46,7 @@ runs against fake data with a fake login, no backend required. To use real
 data, set `VITE_API_URL` to a running backend and `VITE_USE_MOCK="false"` in
 `.env`.
 
-Other scripts: `npm run build`, `npm run lint`, `npm run preview`.
+Other scripts: `npm run build`, `npm run lint`, `npm test`, `npm run preview`.
 
 ## How it's built
 

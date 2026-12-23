@@ -6,6 +6,7 @@ import { Avatar } from "../components/Avatar";
 import { Button } from "../components/Button";
 import { CopyButton } from "../components/CopyButton";
 import { CoinLoader } from "../components/CoinLoader";
+import { SupportLink } from "../components/SupportLink";
 import { toApiError } from "../api/http";
 import { normalizeUsername, USERNAME_PATTERN } from "../api/username";
 import { useSession } from "../features/auth/useSession";
@@ -185,6 +186,14 @@ export function Profile() {
             </div>
           </>
         )}
+      </section>
+
+      <section className={styles.actions} style={{ marginTop: "1.25rem" }}>
+        <Link to="/overlay" className="btn btn--outline">
+          <Icon name="bell" size={16} />
+          Stream overlay
+        </Link>
+        <SupportLink />
       </section>
     </PageShell>
   );

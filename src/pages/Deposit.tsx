@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
 import { PageShell } from "../components/PageShell";
 import { Icon } from "../components/Icon";
 import { CopyButton } from "../components/CopyButton";
@@ -44,13 +45,13 @@ export function Deposit() {
   // Only without the full list can a coin be missing from the picker.
   const canTypeSymbol = !currencies.data && !currencies.isPending;
 
-  const [symbol, setSymbol] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  const [symbol, setSymbol] = useState<string | null>(params.get("coin"));
   const [useCustom, setUseCustom] = useState(false);
   const [customSymbol, setCustomSymbol] = useState("");
 
-  const firstHeld = [...held.keys()].sort()[0] ?? null;
   const typing = canTypeSymbol && (useCustom || coins.length === 0);
-  const activeSymbol = typing ? customSymbol.trim().toUpperCase() || null : symbol ?? firstHeld;
+  const activeSymbol = typing ? customSymbol.trim().toUpperCase() || null : symbol;
   const deposit = useDepositAddress(activeSymbol);
 
   return (
@@ -126,7 +127,26 @@ export function Deposit() {
               </StateBlock>
             ) : deposit.data ? (
               <>
-                <p className="eyebrow">{deposit.data.chainName} address</p>
+                <div className={styles.warning} style={{ marginTop: 0, marginBottom: "1.1rem" }}>
+                  <Icon name="alertTriangle" size={16} />
+                  <div>
+                    <p className={styles.warningTitle}>Use the {deposit.data.chainName} network only</p>
+                    <p className={styles.warningBody}>
+                      Send only {deposit.data.symbol} to this address. Another coin, or {deposit.data.symbol} on a
+                      different network, won't be credited and may be lost.
+                    </p>
+                  </div>
+                </div>
+                <p className="eyebrow">Your {deposit.data.chainName} address</p>
+                <div className={styles.qr}>
+                  <QRCodeSVG
+                    value={deposit.data.address}
+                    title={`QR code of your ${deposit.data.symbol} deposit address`}
+                    size={176}
+                    level="M"
+                    marginSize={3}
+                  />
+                </div>
                 <div className={styles.addressRow}>
                   <span className={`${styles.address} mono`}>{deposit.data.address}</span>
                   <CopyButton value={deposit.data.address} />
@@ -142,7 +162,7 @@ export function Deposit() {
                       <p className={styles.warningBody}>
                         This address is shared with other users. Without the{" "}
                         {deposit.data.memo ? "memo" : "tag"} below, your deposit can't be
-                        credited to your account.
+                        credited to your account. The QR code has only the address.
                       </p>
                       <div className={styles.addressRow}>
                         <span className={`${styles.address} mono`}>
@@ -158,7 +178,9 @@ export function Deposit() {
               </>
             ) : null}
           </div>
-        ) : null}
+        ) : typing ? null : (
+          <p className={styles.hint}>Choose the coin you're sending to see its address.</p>
+        )}
       </section>
     </PageShell>
   );

@@ -5,12 +5,16 @@ import { Button } from "../../components/Button";
 import { absoluteTime, formatUnits, relativeTime } from "../../lib/format";
 import { toApiError } from "../../api/http";
 import { useCurrency } from "../currency/CurrencyContext";
+import type { WalletNotification } from "../../api/types";
+import { TransactionSheet } from "./TransactionSheet";
+import { SkeletonRows } from "./SkeletonRows";
 import { useBalances } from "./useBalances";
 import { useDepositHistory } from "./useHistory";
 import styles from "./cards.module.css";
 
 export function DepositHistoryCard() {
   const [currency, setCurrency] = useState<string | null>(null);
+  const [open, setOpen] = useState<WalletNotification | null>(null);
 
   const balances = useBalances();
   const currencyOptions = [...new Set((balances.data?.balances ?? []).map((b) => b.symbol))].sort();
@@ -49,7 +53,7 @@ export function DepositHistoryCard() {
 
       <div className={styles.body}>
         {query.isPending ? (
-          <SkeletonRows />
+          <SkeletonRows count={4} />
         ) : query.isError ? (
           <StateBlock
             tone="error"
@@ -66,28 +70,30 @@ export function DepositHistoryCard() {
           <>
             <ul className={styles.rows}>
               {rows.map((d) => (
-                <li key={d.id} className={styles.row}>
-                  <span className={styles.dirIcon} data-dir="in" aria-hidden="true">
-                    <Icon name="arrowDownLeft" size={16} />
-                  </span>
-                  <span className={styles.rowMain}>
-                    <span className={styles.rowTitle}>
-                      Deposit{d.chainName ? ` — ${d.chainName}` : ""}
+                <li key={d.id} className={styles.rowItem}>
+                  <button type="button" className={`${styles.row} ${styles.rowButton}`} onClick={() => setOpen(d)}>
+                    <span className={styles.dirIcon} data-dir="in" aria-hidden="true">
+                      <Icon name="arrowDownLeft" size={16} />
                     </span>
-                    <time
-                      className={styles.rowMeta}
-                      dateTime={d.createdAt}
-                      title={absoluteTime(d.createdAt)}
-                    >
-                      {relativeTime(d.createdAt)}
-                    </time>
-                  </span>
-                  <span className={styles.rowAmount}>
-                    <span className="mono" style={{ color: "var(--pos)" }}>
-                      +{formatUnits(d.amount, d.decimals)} {d.symbol}
+                    <span className={styles.rowMain}>
+                      <span className={styles.rowTitle}>
+                        Deposit{d.chainName ? ` — ${d.chainName}` : ""}
+                      </span>
+                      <time
+                        className={styles.rowMeta}
+                        dateTime={d.createdAt}
+                        title={absoluteTime(d.createdAt)}
+                      >
+                        {relativeTime(d.createdAt)}
+                      </time>
                     </span>
-                    <span className={`${styles.rowMeta} mono`}>{money(d.usdValue)}</span>
-                  </span>
+                    <span className={styles.rowAmount}>
+                      <span className="mono" style={{ color: "var(--pos)" }}>
+                        +{formatUnits(d.amount, d.decimals)} {d.symbol}
+                      </span>
+                      <span className={`${styles.rowMeta} mono`}>{money(d.usdValue)}</span>
+                    </span>
+                  </button>
                 </li>
               ))}
             </ul>
@@ -106,26 +112,22 @@ export function DepositHistoryCard() {
           </>
         )}
       </div>
+      {open && (
+        <TransactionSheet
+          onClose={() => setOpen(null)}
+          tx={{
+            title: "Deposit",
+            amount: `+${formatUnits(open.amount, open.decimals)} ${open.symbol}`,
+            incoming: true,
+            value: money(open.usdValue),
+            timestamp: open.createdAt,
+            facts: [
+              ...(open.chainName ? [{ label: "Network", value: open.chainName }] : []),
+              ...(open.txHash ? [{ label: "Transaction", value: open.txHash, copy: true }] : []),
+            ],
+          }}
+        />
+      )}
     </section>
-  );
-}
-
-function SkeletonRows() {
-  return (
-    <ul className={styles.rows}>
-      {Array.from({ length: 4 }).map((_, i) => (
-        <li key={i} className={styles.row}>
-          <span className="skeleton" style={{ width: 32, height: 32, borderRadius: "50%" }} />
-          <span className={styles.rowMain}>
-            <span className="skeleton" style={{ width: 140, height: 13 }} />
-            <span className="skeleton" style={{ width: 70, height: 11, marginTop: 6 }} />
-          </span>
-          <span className={styles.rowAmount}>
-            <span className="skeleton" style={{ width: 104, height: 13 }} />
-            <span className="skeleton" style={{ width: 56, height: 11, marginTop: 6 }} />
-          </span>
-        </li>
-      ))}
-    </ul>
   );
 }
