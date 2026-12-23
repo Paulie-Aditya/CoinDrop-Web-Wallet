@@ -7,6 +7,11 @@
   flex-direction: column;
 }
 
+/* Room for the holiday string above the header */
+:global(.holiday-garland) + .page {
+  padding-top: 2.5rem;
+}
+
 .nav {
   display: flex;
   align-items: center;
@@ -100,6 +105,13 @@
   position: relative;
   filter: drop-shadow(0 18px 30px rgba(8, 15, 51, 0.55));
   animation: drop-in 0.8s cubic-bezier(0.33, 1.4, 0.5, 1) backwards 0.15s;
+}
+
+.hat {
+  top: -56px;
+  left: 44px;
+  width: 134px;
+  transform: rotate(14deg);
 }
 
 @keyframes drop-in {

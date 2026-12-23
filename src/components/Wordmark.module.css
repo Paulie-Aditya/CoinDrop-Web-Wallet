@@ -7,3 +7,13 @@
   line-height: 1;
   color: var(--ink);
 }
+
+.mark {
+  position: relative;
+}
+
+.hat {
+  top: -0.42em;
+  left: 0.32em;
+  transform: rotate(14deg);
+}
