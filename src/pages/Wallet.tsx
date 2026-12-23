@@ -1,6 +1,7 @@
 import { PageShell } from "../components/PageShell";
 import { BalancesCard } from "../features/wallet/BalancesCard";
 import { RecentActivityCard } from "../features/wallet/RecentActivityCard";
+import { InstallCard } from "../features/pwa/InstallCard";
 import { Coachmarks, type CoachmarkStep } from "../features/onboarding/Coachmarks";
 import styles from "./Wallet.module.css";
 
@@ -47,6 +48,7 @@ export function Wallet() {
     <PageShell>
       <div className={styles.stack}>
         <BalancesCard />
+        <InstallCard />
         <RecentActivityCard />
       </div>
 
