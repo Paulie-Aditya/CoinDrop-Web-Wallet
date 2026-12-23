@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
 import { PageShell } from "../components/PageShell";
 import { Icon } from "../components/Icon";
 import { CopyButton } from "../components/CopyButton";
@@ -127,6 +128,15 @@ export function Deposit() {
             ) : deposit.data ? (
               <>
                 <p className="eyebrow">{deposit.data.chainName} address</p>
+                <div className={styles.qr}>
+                  <QRCodeSVG
+                    value={deposit.data.address}
+                    title={`QR code of your ${deposit.data.symbol} deposit address`}
+                    size={176}
+                    level="M"
+                    marginSize={3}
+                  />
+                </div>
                 <div className={styles.addressRow}>
                   <span className={`${styles.address} mono`}>{deposit.data.address}</span>
                   <CopyButton value={deposit.data.address} />
@@ -142,7 +152,7 @@ export function Deposit() {
                       <p className={styles.warningBody}>
                         This address is shared with other users. Without the{" "}
                         {deposit.data.memo ? "memo" : "tag"} below, your deposit can't be
-                        credited to your account.
+                        credited to your account. The QR code has only the address.
                       </p>
                       <div className={styles.addressRow}>
                         <span className={`${styles.address} mono`}>

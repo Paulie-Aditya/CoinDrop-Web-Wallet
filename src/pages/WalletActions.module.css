@@ -126,6 +126,17 @@
   border-radius: var(--r);
 }
 
+/* stays black on white, margin included: many scanners can't read a tinted or inverted code */
+.qr {
+  margin: 0.75rem 0 1rem;
+  display: flex;
+  justify-content: center;
+}
+.qr svg {
+  display: block;
+  border-radius: var(--r);
+}
+
 .recipient {
   flex: 1;
   min-width: 0;
