@@ -162,6 +162,20 @@ function fail(status: number, detail: string, config: Parameters<AxiosAdapter>[0
   );
 }
 
+// Mock usernames: someone else already has "taken_name"; the mock user starts with none.
+const mockHandles = new Map<string, "me" | "other">([["taken_name", "other"]]);
+let mockHandle: string | null = null;
+let mockChangeableAt: string | null = null;
+const MOCK_HANDLE_RULES = "3-20 characters: letters, numbers and _, starting with a letter.";
+
+function mockHandleProblem(name: string): string | null {
+  if (!/^[a-z][a-z0-9_]{2,19}$/.test(name)) return `Usernames are ${MOCK_HANDLE_RULES}`;
+  if (/coindrop|admin|official|support|moderator|staff/.test(name)) {
+    return "That username is reserved. Try another one.";
+  }
+  return null;
+}
+
 export const mockAdapter: AxiosAdapter = async (config) => {
   const method = (config.method ?? "get").toLowerCase();
   const raw = config.url ?? "";
@@ -179,7 +193,7 @@ export const mockAdapter: AxiosAdapter = async (config) => {
 
   if (path === "/auth/me" && method === "get") {
     if (!mockSession.isActive()) fail(401, "Not signed in", config);
-    return ok({ user: MOCK_USER }, config);
+    return ok({ user: { ...MOCK_USER, handle: mockHandle } }, config);
   }
 
   if (path === "/auth/logout" && method === "post") {
@@ -267,6 +281,31 @@ export const mockAdapter: AxiosAdapter = async (config) => {
     const swap = mockSwaps.find((s) => s.id === Number(swapMatch[1]));
     if (!swap) fail(404, "Swap not found.", config);
     return ok(advance(swap), config);
+  }
+
+  if (path === "/wallet/username" && method === "get") {
+    return ok({ handle: mockHandle, changeableAt: mockChangeableAt, rules: MOCK_HANDLE_RULES }, config);
+  }
+
+  const availableMatch = path.match(/^\/wallet\/username\/(.+)\/available$/);
+  if (availableMatch && method === "get") {
+    const name = decodeURIComponent(availableMatch[1]).trim().replace(/^@/, "").toLowerCase();
+    const problem = mockHandleProblem(name);
+    if (problem) return ok({ available: false, detail: problem }, config);
+    return ok({ available: !mockHandles.has(name), handle: name }, config);
+  }
+
+  if (path === "/wallet/username" && method === "post") {
+    const body = typeof config.data === "string" ? JSON.parse(config.data) : (config.data ?? {});
+    const name = String(body.handle ?? "").trim().replace(/^@/, "").toLowerCase();
+    const problem = mockHandleProblem(name);
+    if (problem) fail(400, problem, config);
+    if (mockHandles.get(name) === "other") fail(400, `${name} is taken. Try another one.`, config);
+    mockHandles.set(name, "me");
+    mockHandle = name;
+    // the real backend makes you wait 30 days before the next change
+    mockChangeableAt = new Date(Date.now() + 30 * 86_400_000).toISOString();
+    return ok({ handle: name, changeableAt: mockChangeableAt }, config);
   }
 
   fail(404, `No mock handler for ${method.toUpperCase()} ${path}`, config);

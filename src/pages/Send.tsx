@@ -19,6 +19,7 @@ import { AmountField } from "../features/wallet/AmountField";
 import { exceedsBalance } from "../features/wallet/exceedsBalance";
 import { BalancesError } from "../features/wallet/BalancesError";
 import type { SendEstimate, SendEstimateInput, SendRecipient } from "../api/types";
+import { normalizeUsername, USERNAME_PATTERN } from "../api/username";
 import cardStyles from "../features/wallet/cards.module.css";
 import styles from "./WalletActions.module.css";
 
@@ -33,10 +34,10 @@ const RECIPIENT_KINDS: {
 }[] = [
   {
     id: "coindrop",
-    label: "CoinDrop ID",
-    field: "Recipient's CoinDrop ID",
-    placeholder: "e.g. 5",
-    hint: "The number shown on the recipient's CoinDrop profile.",
+    label: "CoinDrop",
+    field: "Recipient's CoinDrop username or ID",
+    placeholder: "e.g. paulie0069 or 5716",
+    hint: "The username or number shown on the recipient's CoinDrop profile.",
   },
   {
     id: "discordId",
@@ -47,7 +48,7 @@ const RECIPIENT_KINDS: {
   },
   {
     id: "discordUsername",
-    label: "Username",
+    label: "Discord name",
     field: "Recipient's Discord username",
     placeholder: "e.g. @coinfan",
     hint: "Their username, not their display name. They need to have used CoinDrop before.",
@@ -58,8 +59,12 @@ const RECIPIENT_KINDS: {
 function toRecipient(kind: RecipientKind, raw: string): SendRecipient | null {
   const value = raw.trim();
   if (kind === "coindrop") {
-    const id = Number(value);
-    return Number.isInteger(id) && id > 0 ? { toPublicId: id } : null;
+    if (/^\d+$/.test(value)) {
+      const id = Number(value);
+      return Number.isSafeInteger(id) && id > 0 ? { toPublicId: id } : null;
+    }
+    const handle = normalizeUsername(value);
+    return USERNAME_PATTERN.test(handle) ? { toHandle: handle } : null;
   }
   if (kind === "discordId") return /^\d{17,20}$/.test(value) ? { toDiscordId: value } : null;
   const username = value.replace(/^@/, "");
@@ -190,8 +195,8 @@ export function Send() {
 
       <h1 className={styles.title}>Send</h1>
       <p className={styles.lede}>
-        Send coins directly to another CoinDrop user by their CoinDrop ID, Discord ID, or
-        Discord username — instant, no network fees. Sending to several people?{" "}
+        Send coins directly to another CoinDrop user by their CoinDrop username or ID,
+        Discord ID, or Discord username — instant, no network fees. Sending to several people?{" "}
         <Link to="/wallet/send/bulk" style={{ textDecoration: "underline" }}>
           Upload a CSV instead
         </Link>
@@ -273,7 +278,7 @@ export function Send() {
               value={recipientInput}
               onChange={(e) => setRecipientInput(e.target.value)}
               placeholder={kind.placeholder}
-              inputMode={recipientKind === "discordUsername" ? "text" : "numeric"}
+              inputMode={recipientKind === "discordId" ? "numeric" : "text"}
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
@@ -286,7 +291,7 @@ export function Send() {
                   ? "A Discord user ID is a 17–20 digit number."
                   : recipientKind === "discordUsername"
                     ? "Enter a username."
-                    : "Enter a whole number."}
+                    : "Enter a CoinDrop ID (a number) or username (3–20 letters, numbers or _, starting with a letter)."}
               </span>
             )}
           </div>
