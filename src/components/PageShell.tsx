@@ -7,6 +7,7 @@ import { useSession } from "../features/auth/useSession";
 import { useLogout } from "../features/auth/useLogout";
 import { useCurrency } from "../features/currency/CurrencyContext";
 import { NotificationBell } from "../features/notifications/NotificationBell";
+import { HolidayGarland, HolidayScene } from "../features/holiday/Holiday";
 import styles from "./PageShell.module.css";
 
 let currencyNames: Intl.DisplayNames | null = null;
@@ -71,6 +72,8 @@ export function PageShell({ children }: { children: ReactNode }) {
           ) : null}
         </div>
       </header>
+      <HolidayScene amount={0.6} />
+      <HolidayGarland />
 
       <main className={styles.main}>{children}</main>
     </div>
