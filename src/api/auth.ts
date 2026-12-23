@@ -17,9 +17,10 @@ export interface AuthProvider {
   label: string;
 }
 
-/** Only sign-ins the backend supports today. Telegram accounts get in by linking to Discord (the bot's /link). */
+/** Only sign-ins the backend supports today. */
 export const AUTH_PROVIDERS: AuthProvider[] = [
   { id: "discord", label: "Discord" },
+  { id: "telegram", label: "Telegram" },
   { id: "kick", label: "Kick" },
 ];
 
