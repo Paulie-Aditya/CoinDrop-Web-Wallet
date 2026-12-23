@@ -14,7 +14,8 @@ export type AuthPlatform = "discord" | "kick" | "telegram" | "google";
 export interface SessionUser {
   id: string;
   username: string;
-  /** optional discriminator some platforms show alongside the username */
+  /** the CoinDrop username others can send to instead of `publicId`, e.g.
+   *  "paulie0069"; null until they pick one (see `/wallet/username`) */
   handle: string | null;
   avatarUrl: string | null;
   platform: AuthPlatform;
@@ -165,6 +166,8 @@ export interface WithdrawStatus {
 /** exactly one way of addressing the recipient */
 export type SendRecipient =
   | { toPublicId: number }
+  /** a CoinDrop username; case and a leading @ are ignored */
+  | { toHandle: string }
   /** a string, not a number: Discord snowflakes overflow a JS number */
   | { toDiscordId: string }
   | { toDiscordUsername: string };
@@ -177,6 +180,22 @@ export type SendEstimateInput = SendRecipient & {
   tip?: boolean;
   message?: string;
 };
+
+export interface UsernameStatus {
+  handle: string | null;
+  /** ISO time the username can next change; null when it can change now */
+  changeableAt: string | null;
+  /** the format rules, in words */
+  rules?: string;
+}
+
+export interface UsernameAvailability {
+  available: boolean;
+  /** the name as it would be stored (lowercased, no @) */
+  handle?: string;
+  /** why it can't be used: bad format or reserved */
+  detail?: string;
+}
 
 export interface SendEstimate {
   /** opaque, single-use, expires after `expiresInSeconds` */
