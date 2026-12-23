@@ -35,18 +35,3 @@
   flex-direction: column;
   gap: 0.6rem;
 }
-
-.fine {
-  margin-top: 1.4rem;
-  font-size: 0.78rem;
-  line-height: 1.5;
-  color: var(--ink-300);
-}
-
-.fine code {
-  font-family: var(--mono);
-  font-size: 0.9em;
-  background: var(--panel-solid);
-  padding: 0.05rem 0.3rem;
-  border-radius: var(--r-sm);
-}

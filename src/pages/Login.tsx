@@ -36,11 +36,6 @@ export function Login() {
             </button>
           ))}
         </div>
-
-        <p className={styles.fine}>
-          On Telegram? Send <code>/link</code> to the CoinDrop bot to connect your
-          Discord account, then log in with Discord here.
-        </p>
       </div>
     </div>
   );
