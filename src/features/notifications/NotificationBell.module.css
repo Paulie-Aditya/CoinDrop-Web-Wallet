@@ -130,6 +130,22 @@
   color: var(--ink-200);
 }
 
+.tips {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 1rem 0.5rem;
+  font-size: 0.8rem;
+  color: var(--ink-200);
+  cursor: pointer;
+}
+.tips input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--gold);
+}
+
 /* On a phone the panel spans the header instead of hanging off the bell,
    which pushed its left side off the screen. */
 @media (max-width: 560px) {
