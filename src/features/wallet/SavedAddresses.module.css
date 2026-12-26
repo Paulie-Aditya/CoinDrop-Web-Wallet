@@ -1,0 +1,89 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.35rem 0;
+}
+.item + .item {
+  border-top: 1px solid var(--line);
+}
+
+.pick {
+  flex: 1 1 12rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.6rem;
+  text-align: left;
+  border-radius: var(--r);
+}
+.pick:hover {
+  background: var(--panel);
+}
+
+.label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.address {
+  font-size: 0.8rem;
+  color: var(--ink-200);
+  word-break: break-all;
+}
+
+.meta {
+  font-size: 0.78rem;
+  color: var(--ink-300);
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.form {
+  width: 100%;
+  display: grid;
+  gap: 0.4rem;
+  text-align: left;
+}
+
+.formRow {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.85rem;
+  font: inherit;
+  /* 16px, or iPhones zoom the page in */
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.input::placeholder {
+  color: var(--ink-500);
+}
+
+.error {
+  font-size: 0.82rem;
+  color: var(--neg);
+}

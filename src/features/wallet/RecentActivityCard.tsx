@@ -2,15 +2,25 @@ import { Link } from "react-router-dom";
 import { StateBlock } from "../../components/StateBlock";
 import { Icon } from "../../components/Icon";
 import { toApiError } from "../../api/http";
+import { latestActivity } from "./activity";
 import { SkeletonRows } from "./SkeletonRows";
-import { TransactionRows } from "./TransactionRows";
+import { TransactionRow } from "./TransactionRows";
+import { useWithdrawHistory } from "./useHistory";
 import { useTransactions } from "./useTransactions";
+import { WithdrawalRow } from "./WithdrawalRow";
 import styles from "./cards.module.css";
 
 /** The last few on the wallet page. Filters and export live on the Activity page. */
 export function RecentActivityCard() {
-  const query = useTransactions("all", null);
-  const rows = query.data?.pages[0]?.transactions.slice(0, 5) ?? [];
+  const transactions = useTransactions("all", null);
+  const withdrawals = useWithdrawHistory(null);
+  const rows = latestActivity(
+    transactions.data?.pages[0]?.transactions ?? [],
+    withdrawals.data?.pages[0]?.withdrawals ?? [],
+    5,
+  );
+  // One list missing would look like nothing happened, so say so rather than show the other alone.
+  const failed = [transactions, withdrawals].filter((q) => q.isError && !q.data);
 
   return (
     <section className={styles.card}>
@@ -22,16 +32,24 @@ export function RecentActivityCard() {
         </Link>
       </header>
       <div className={styles.body}>
-        {query.isPending ? (
+        {transactions.isPending || withdrawals.isPending ? (
           <SkeletonRows count={5} />
-        ) : query.isError && !query.data ? (
-          <StateBlock tone="error" title="Couldn't load activity" onRetry={() => void query.refetch()}>
-            {toApiError(query.error).message}
+        ) : failed.length > 0 ? (
+          <StateBlock tone="error" title="Couldn't load activity" onRetry={() => failed.forEach((q) => void q.refetch())}>
+            {toApiError(failed[0].error).message}
           </StateBlock>
         ) : rows.length === 0 ? (
-          <StateBlock title="Nothing here yet">Once you send or receive a tip, it'll show up here.</StateBlock>
+          <StateBlock title="Nothing here yet">Tips, sends and withdrawals show up here.</StateBlock>
         ) : (
-          <TransactionRows rows={rows} />
+          <ul className={styles.rows}>
+            {rows.map((row) =>
+              row.type === "withdrawal" ? (
+                <WithdrawalRow key={row.id} withdrawal={row.item} />
+              ) : (
+                <TransactionRow key={row.id} tx={row.item} />
+              ),
+            )}
+          </ul>
         )}
       </div>
     </section>

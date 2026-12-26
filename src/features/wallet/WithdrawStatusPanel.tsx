@@ -10,6 +10,7 @@ import { toApiError } from "../../api/http";
 import { queryClient } from "../../lib/queryClient";
 import { formatUnits } from "../../lib/format";
 import { useCurrency } from "../currency/CurrencyContext";
+import { SaveAddress } from "./SaveAddress";
 import { useWithdrawStatus } from "./useWithdraw";
 import styles from "../../pages/WalletActions.module.css";
 
@@ -82,6 +83,10 @@ export function WithdrawStatusPanel({ id }: WithdrawStatusPanelProps) {
             <span className={`${styles.address} mono`}>{data.toAddress}</span>
             <CopyButton value={data.toAddress} />
           </div>
+          {data.memo && <p className={styles.hint}>Memo {data.memo}</p>}
+          <div className={styles.actions}>
+            <SaveAddress withdrawal={data} />
+          </div>
 
           {data.txHash && (
             <>
@@ -138,6 +143,7 @@ export function WithdrawStatusPanel({ id }: WithdrawStatusPanelProps) {
     <div className={styles.doneWrap}>
       <CoinLoader label={data.status === "processing" ? "Processing" : "Queued"} />
       <p className={styles.lede}>{IN_FLIGHT_COPY[data.status] ?? "Working on it…"}</p>
+      <SaveAddress withdrawal={data} />
       <Link to="/wallet" className="btn btn--outline">
         Back to wallet
       </Link>

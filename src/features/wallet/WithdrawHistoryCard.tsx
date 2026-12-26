@@ -1,34 +1,16 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { StateBlock } from "../../components/StateBlock";
 import { Icon } from "../../components/Icon";
 import { Button } from "../../components/Button";
-import { absoluteTime, formatUnits, relativeTime } from "../../lib/format";
 import { toApiError } from "../../api/http";
-import { useCurrency } from "../currency/CurrencyContext";
-import type { WithdrawStatusValue } from "../../api/types";
 import { SkeletonRows } from "./SkeletonRows";
 import { useBalances } from "./useBalances";
 import { useWithdrawHistory } from "./useHistory";
+import { WithdrawalRow } from "./WithdrawalRow";
 import styles from "./cards.module.css";
-
-const STATUS_LABEL: Record<WithdrawStatusValue, string> = {
-  queued: "Queued",
-  processing: "Processing",
-  done: "Done",
-  failed: "Failed",
-};
-
-const STATUS_COLOR: Record<WithdrawStatusValue, string> = {
-  queued: "var(--ink-300)",
-  processing: "var(--gold)",
-  done: "var(--pos)",
-  failed: "var(--neg)",
-};
 
 export function WithdrawHistoryCard() {
   const [currency, setCurrency] = useState<string | null>(null);
-  const { money } = useCurrency();
 
   const balances = useBalances();
   const currencyOptions = [...new Set((balances.data?.balances ?? []).map((b) => b.symbol))].sort();
@@ -81,39 +63,7 @@ export function WithdrawHistoryCard() {
           <>
             <ul className={styles.rows}>
               {rows.map((w) => (
-                <li key={w.id} className={styles.rowItem}>
-                  <Link to={`/wallet/withdraw/${w.id}`} className={`${styles.row} ${styles.rowButton}`}>
-                    <span className={styles.dirIcon} data-dir="out" aria-hidden="true">
-                      <Icon name="arrowUpRight" size={16} />
-                    </span>
-                    <span className={styles.rowMain}>
-                      <span className={styles.rowTitle}>
-                        Withdrawal
-                      </span>
-                      <span className={styles.rowMeta}>
-                        <span style={{ color: STATUS_COLOR[w.status] }}>
-                          {STATUS_LABEL[w.status]}
-                        </span>
-                        {w.createdAt && (
-                          <>
-                            {" · "}
-                            <time dateTime={w.createdAt} title={absoluteTime(w.createdAt)}>
-                              {relativeTime(w.createdAt)}
-                            </time>
-                          </>
-                        )}
-                      </span>
-                    </span>
-                    <span className={styles.rowAmount}>
-                      <span className="mono" style={{ color: "var(--neg)" }}>
-                        −{formatUnits(w.sendAmount, w.decimals)} {w.currency}
-                      </span>
-                      <span className={`${styles.rowMeta} mono`}>
-                        {money(w.sendAmountUsd)}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
+                <WithdrawalRow key={w.id} withdrawal={w} />
               ))}
             </ul>
 
