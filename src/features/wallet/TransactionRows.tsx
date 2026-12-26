@@ -15,52 +15,54 @@ function describe(tx: Transaction): string {
 const signed = (tx: Transaction) =>
   `${tx.direction === "in" ? "+" : "−"}${formatUnits(tx.amount, tx.decimals)} ${tx.symbol}`;
 
-/** Tips, drops and sends; tapping one shows its details. */
-export function TransactionRows({ rows }: { rows: Transaction[] }) {
+/** A tip, drop or send in a list; tapping it shows its details. */
+export function TransactionRow({ tx }: { tx: Transaction }) {
   const { money } = useCurrency();
-  const [open, setOpen] = useState<Transaction | null>(null);
+  const [open, setOpen] = useState(false);
+  const incoming = tx.direction === "in";
 
   return (
-    <>
-      <ul className={styles.rows}>
-        {rows.map((tx) => {
-          const incoming = tx.direction === "in";
-          return (
-            <li key={tx.id} className={styles.rowItem}>
-              <button type="button" className={`${styles.row} ${styles.rowButton}`} onClick={() => setOpen(tx)}>
-                <span className={styles.dirIcon} data-dir={tx.direction} aria-hidden="true">
-                  <Icon name={incoming ? "arrowDownLeft" : "arrowUpRight"} size={16} />
-                </span>
-                <span className={styles.rowMain}>
-                  <span className={styles.rowTitle}>{describe(tx)}</span>
-                  <time className={styles.rowMeta} dateTime={tx.timestamp} title={absoluteTime(tx.timestamp)}>
-                    {relativeTime(tx.timestamp)}
-                  </time>
-                </span>
-                <span className={styles.rowAmount}>
-                  <span className="mono" style={{ color: incoming ? "var(--pos)" : "var(--neg)" }}>
-                    {signed(tx)}
-                  </span>
-                  <span className={`${styles.rowMeta} mono`}>{money(tx.usdValue)}</span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+    <li className={styles.rowItem}>
+      <button type="button" className={`${styles.row} ${styles.rowButton}`} onClick={() => setOpen(true)}>
+        <span className={styles.dirIcon} data-dir={tx.direction} aria-hidden="true">
+          <Icon name={incoming ? "arrowDownLeft" : "arrowUpRight"} size={16} />
+        </span>
+        <span className={styles.rowMain}>
+          <span className={styles.rowTitle}>{describe(tx)}</span>
+          <time className={styles.rowMeta} dateTime={tx.timestamp} title={absoluteTime(tx.timestamp)}>
+            {relativeTime(tx.timestamp)}
+          </time>
+        </span>
+        <span className={styles.rowAmount}>
+          <span className="mono" style={{ color: incoming ? "var(--pos)" : "var(--neg)" }}>
+            {signed(tx)}
+          </span>
+          <span className={`${styles.rowMeta} mono`}>{money(tx.usdValue)}</span>
+        </span>
+      </button>
       {open && (
         <TransactionSheet
-          onClose={() => setOpen(null)}
+          onClose={() => setOpen(false)}
           tx={{
-            title: describe(open),
-            amount: signed(open),
-            incoming: open.direction === "in",
-            value: money(open.usdValue),
-            timestamp: open.timestamp,
-            facts: [{ label: "Reference", value: open.id, copy: true }],
+            title: describe(tx),
+            amount: signed(tx),
+            incoming,
+            value: money(tx.usdValue),
+            timestamp: tx.timestamp,
+            facts: [{ label: "Reference", value: tx.id, copy: true }],
           }}
         />
       )}
-    </>
+    </li>
+  );
+}
+
+export function TransactionRows({ rows }: { rows: Transaction[] }) {
+  return (
+    <ul className={styles.rows}>
+      {rows.map((tx) => (
+        <TransactionRow key={tx.id} tx={tx} />
+      ))}
+    </ul>
   );
 }

@@ -5,7 +5,7 @@ import { Icon } from "../components/Icon";
 import { Button } from "../components/Button";
 import { StateBlock } from "../components/StateBlock";
 import { toApiError } from "../api/http";
-import { formatUnits, toUnits } from "../lib/format";
+import { formatUnits, relativeTime, toUnits } from "../lib/format";
 import { useCountdown } from "../lib/useCountdown";
 import { useCurrency } from "../features/currency/CurrencyContext";
 import { useBalances, useCurrencies } from "../features/wallet/useBalances";
@@ -15,6 +15,9 @@ import { useWithdrawConfirm, useWithdrawEstimate } from "../features/wallet/useW
 import { AmountField } from "../features/wallet/AmountField";
 import { exceedsBalance } from "../features/wallet/exceedsBalance";
 import { BalancesError } from "../features/wallet/BalancesError";
+import { findSaved, onNetwork } from "../features/wallet/savedAddresses";
+import { SavedAddressSheet } from "../features/wallet/SavedAddressSheet";
+import { useSavedAddresses } from "../features/wallet/useSavedAddresses";
 import type { WithdrawEstimate, WithdrawEstimateInput } from "../api/types";
 import styles from "./WalletActions.module.css";
 
@@ -41,6 +44,8 @@ export function Withdraw() {
   const [toAddress, setToAddress] = useState("");
   const [amount, setAmount] = useState("");
   const [memo, setMemo] = useState("");
+  const saved = useSavedAddresses().data ?? [];
+  const [choosing, setChoosing] = useState(false);
 
   const [estimate, setEstimate] = useState<WithdrawEstimate | null>(null);
   const confirming = useRef(false);
@@ -55,6 +60,19 @@ export function Withdraw() {
   // If the chosen coin is gone, choose again: never a different coin for the same amount.
   const selected = symbol ? holdings.find((b) => b.symbol === symbol) : holdings[0];
   const activeSymbol = selected?.symbol ?? "";
+  const savedHere = onNetwork(saved, selected?.chainId);
+  const savedAs = estimate && findSaved(saved, selected?.chainId, estimate.toAddress, estimate.memo);
+
+  function pickCoin(next: string) {
+    // A saved address belongs to its network, so it doesn't follow to a coin on another one.
+    const nextChain = holdings.find((b) => b.symbol === next)?.chainId;
+    if (nextChain !== selected?.chainId && findSaved(saved, selected?.chainId, toAddress, memo)) {
+      setToAddress("");
+      setMemo("");
+    }
+    setSymbol(next);
+    setAmount("");
+  }
 
   const units = selected ? toUnits(amount, selected.decimals) : null;
   const canReview = units !== null && !exceedsBalance(amount, selected);
@@ -139,18 +157,22 @@ export function Withdraw() {
                 balance: b.amount,
               }))}
               value={activeSymbol}
-              onChange={(next) => {
-                setSymbol(next);
-                setAmount("");
-              }}
+              onChange={pickCoin}
               chainIcons={chainIcons}
             />
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="wd-address">
-              Destination address
-            </label>
+            <div className={styles.labelRow}>
+              <label className={styles.label} htmlFor="wd-address">
+                Destination address
+              </label>
+              {savedHere.length > 0 && (
+                <Button type="button" size="sm" variant="ghost" onClick={() => setChoosing(true)}>
+                  Saved ({savedHere.length})
+                </Button>
+              )}
+            </div>
             <input
               id="wd-address"
               className={styles.input}
@@ -256,7 +278,10 @@ export function Withdraw() {
           </div>
 
           <div className={styles.addressBlock}>
-            <p className={styles.label}>To</p>
+            <p className={styles.label}>
+              To
+              {savedAs && ` ${savedAs.label}, saved ${relativeTime(savedAs.createdAt)}`}
+            </p>
             <div className={styles.addressRow}>
               <span className={`${styles.address} mono`}>{estimate.toAddress}</span>
             </div>
@@ -316,6 +341,19 @@ export function Withdraw() {
             </Button>
           </div>
         </section>
+      )}
+
+      {choosing && (
+        <SavedAddressSheet
+          addresses={savedHere}
+          chainName={selected?.chainName}
+          onClose={() => setChoosing(false)}
+          onPick={(a) => {
+            setToAddress(a.address);
+            setMemo(a.memo ?? "");
+            setChoosing(false);
+          }}
+        />
       )}
     </PageShell>
   );

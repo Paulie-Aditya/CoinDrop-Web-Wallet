@@ -47,6 +47,13 @@
   color: var(--ink-200);
 }
 
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
 .row {
   display: flex;
   gap: 0.6rem;

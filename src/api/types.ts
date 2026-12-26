@@ -142,11 +142,25 @@ export interface WithdrawConfirmResult {
 
 export type WithdrawStatusValue = "queued" | "processing" | "done" | "failed";
 
+/** A withdrawal address the user named to use again (GET /wallet/addresses). */
+export interface SavedAddress {
+  id: number;
+  label: string;
+  address: string;
+  memo: string | null;
+  chainId: number;
+  chainName: string | null;
+  /** when it was added; saved addresses can't be edited */
+  createdAt: string;
+}
+
 export interface WithdrawStatus {
   id: string;
   status: WithdrawStatusValue;
   currency: string;
   decimals: number;
+  /** older backends omit it */
+  chainId?: number | null;
   toAddress: string;
   memo: string | null;
   amount: string;

@@ -1,12 +1,12 @@
 import { AxiosError, type AxiosAdapter, type AxiosResponse } from "axios";
 import { MOCK_BALANCES, MOCK_CURRENCIES, MOCK_TRANSACTIONS, MOCK_USER } from "./data";
-import type { Swap, SwapQuote, Transaction, TransactionsResponse } from "../types";
+import type { SavedAddress, Swap, SwapQuote, Transaction, TransactionsResponse, WithdrawHistoryItem } from "../types";
 
 /* A tiny in-browser stand-in for the wallet backend. Auth state lives in
  * sessionStorage so a page reload keeps you logged in but a new tab doesn't.
  * Covers auth + balances/transactions, plus swaps (an in-memory swap that
- * completes after a few stages) — deposit/withdraw go straight to the real
- * backend (VITE_USE_MOCK doesn't apply to those screens). */
+ * completes after a few stages), past withdrawals and saved addresses. Making a
+ * withdrawal isn't covered. */
 
 const SESSION_KEY = "coindrop.mock.session";
 
@@ -162,6 +162,21 @@ function fail(status: number, detail: string, config: Parameters<AxiosAdapter>[0
   );
 }
 
+const mockWithdrawal = (id: number, status: WithdrawHistoryItem["status"], hoursAgo: number, rest: Partial<WithdrawHistoryItem>): WithdrawHistoryItem => ({
+  id: String(id), status, currency: "LTC", decimals: 8, chainId: 100003, toAddress: "ltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kgmn4n9", memo: null,
+  amount: "151000000", sendAmount: "150000000", platformFee: "755000", gasFee: "245000",
+  amountUsd: "143.45", sendAmountUsd: "142.50", platformFeeUsd: "0.72", gasFeeUsd: "0.23",
+  txHash: status === "done" ? "a91b".padEnd(64, "7") : null, explorerUrl: null,
+  createdAt: new Date(Date.now() - hoursAgo * 3_600_000).toISOString(), ...rest,
+});
+const mockWithdrawals = [
+  mockWithdrawal(102, "processing", 0.05, {}),
+  mockWithdrawal(101, "done", 30, { currency: "XRP", decimals: 6, chainId: 100008, toAddress: "rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh", memo: "4242", sendAmount: "25000000", sendAmountUsd: "13.00" }),
+];
+let mockAddresses: SavedAddress[] = [
+  { id: 1, label: "Binance", address: "ltc1qexampleexampleexampleexampleexample00", memo: null, chainId: 100003, chainName: "Litecoin", createdAt: new Date(Date.now() - 9 * 86_400_000).toISOString() },
+];
+
 // Mock usernames: someone else already has "taken_name"; the mock user starts with none.
 const mockHandles = new Map<string, "me" | "other">([["taken_name", "other"]]);
 let mockHandle: string | null = null;
@@ -281,6 +296,42 @@ export const mockAdapter: AxiosAdapter = async (config) => {
     const swap = mockSwaps.find((s) => s.id === Number(swapMatch[1]));
     if (!swap) fail(404, "Swap not found.", config);
     return ok(advance(swap), config);
+  }
+
+  if (/^\/wallet\/(withdraw|addresses)/.test(path) && !mockSession.isActive()) fail(401, "Not signed in", config);
+
+  if (path === "/wallet/withdraw" && method === "get") {
+    return ok({ withdrawals: mockWithdrawals, nextCursor: null }, config);
+  }
+
+  const withdrawMatch = path.match(/^\/wallet\/withdraw\/(\d+)$/);
+  if (withdrawMatch && method === "get") {
+    const withdrawal = mockWithdrawals.find((w) => w.id === withdrawMatch[1]);
+    if (!withdrawal) fail(404, "Withdrawal not found.", config);
+    return ok(withdrawal, config);
+  }
+
+  if (path === "/wallet/addresses" && method === "get") return ok({ addresses: mockAddresses }, config);
+
+  if (path === "/wallet/addresses" && method === "post") {
+    const body = JSON.parse(String(config.data ?? "{}"));
+    const from = mockWithdrawals.find((w) => w.id === String(body.withdrawalId));
+    if (!from) fail(404, "Withdrawal not found.", config);
+    if (mockAddresses.some((a) => a.chainId === from!.chainId && a.label === body.label)) {
+      fail(409, "You already use that name on this network. Pick another one.", config);
+    }
+    const saved: SavedAddress = {
+      id: Date.now(), label: body.label, address: from!.toAddress, memo: from!.memo,
+      chainId: from!.chainId!, chainName: from!.currency === "XRP" ? "XRP" : "Litecoin", createdAt: new Date().toISOString(),
+    };
+    mockAddresses = [...mockAddresses, saved];
+    return ok(saved, config);
+  }
+
+  const addressMatch = path.match(/^\/wallet\/addresses\/(\d+)$/);
+  if (addressMatch && method === "delete") {
+    mockAddresses = mockAddresses.filter((a) => a.id !== Number(addressMatch[1]));
+    return ok("", config);
   }
 
   if (path === "/wallet/username" && method === "get") {
