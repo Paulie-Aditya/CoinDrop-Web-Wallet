@@ -1,12 +1,18 @@
 import { fetchPushKey, removePushSubscription, savePushSubscription } from "../../api/push";
 import { hasServiceWorker, isInstalled, isIOS } from "../pwa/platform";
 
-export type PushStatus =
+export type PushState =
   | "unavailable" // this browser or the backend can't: show nothing
   | "needs-install" // iOS only allows push for apps on the home screen
   | "blocked"
   | "off"
   | "on";
+
+export interface PushStatus {
+  state: PushState;
+  /** whether this device gets tips too; undefined if it's off or the backend can't */
+  tips?: boolean;
+}
 
 const canPush = hasServiceWorker && "PushManager" in window && "Notification" in window;
 
@@ -39,7 +45,7 @@ function orTimeOut<T>(work: Promise<T>): Promise<T> {
 }
 
 /** Subscribes this device (or reuses its subscription) and tells the backend whose it is. */
-async function subscribe(key: string): Promise<void> {
+async function subscribe(key: string, tips?: boolean): Promise<boolean | undefined> {
   const registration = await navigator.serviceWorker.ready;
   let subscription = await registration.pushManager.getSubscription();
   if (subscription && !usesKey(subscription, key)) {
@@ -52,23 +58,30 @@ async function subscribe(key: string): Promise<void> {
       applicationServerKey: toBytes(key),
     }),
   );
-  await savePushSubscription(subscription);
+  return savePushSubscription(subscription, tips);
 }
 
 export async function getPushStatus(): Promise<PushStatus> {
-  if (!hasServiceWorker) return "unavailable";
-  if (isIOS && !isInstalled()) return "needs-install";
-  if (!canPush || !(await fetchPushKey())) return "unavailable";
-  if (Notification.permission === "denied") return "blocked";
-  return Notification.permission === "granted" && (await currentSubscription()) ? "on" : "off";
+  if (!hasServiceWorker) return { state: "unavailable" };
+  if (isIOS && !isInstalled()) return { state: "needs-install" };
+  const key = canPush ? await fetchPushKey() : null;
+  if (!key) return { state: "unavailable" };
+  if (Notification.permission === "denied") return { state: "blocked" };
+  if (Notification.permission !== "granted" || !(await currentSubscription())) return { state: "off" };
+  return { state: "on", tips: await subscribe(key) };
 }
 
 /** `permission` has to be asked for in the click handler itself: iOS ignores it any later. */
 export async function turnPushOn(permission: Promise<NotificationPermission>): Promise<void> {
   if ((await permission) !== "granted") return;
   const key = await fetchPushKey();
-  if (!key) throw new Error("Deposit alerts aren't available right now.");
-  await subscribe(key);
+  if (!key) throw new Error("Alerts aren't available right now.");
+  await subscribe(key, true);
+}
+
+export async function setTipAlerts(tips: boolean): Promise<void> {
+  const subscription = await currentSubscription();
+  if (subscription) await savePushSubscription(subscription, tips);
 }
 
 export async function turnPushOff(): Promise<void> {
