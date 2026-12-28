@@ -229,6 +229,7 @@ export const mockAdapter: AxiosAdapter = async (config) => {
         address: coin!.chainId === 1 || coin!.chainId === 56 ? "0x9f3c0d5be2a1c4e7b8d6f2a3c5e7d9b1a3c5e7f9" : `mock-${coin!.symbol.toLowerCase()}-deposit-address`,
         memo: coin!.chainName === "WAX" ? "nova42" : null,
         destinationTag: coin!.chainName === "XRP" && memo ? "4242" : null,
+        note: coin!.symbol === "BTC" ? "Deposit at least $5 of BTC. Smaller deposits wait until yours add up to that." : null,
       },
       config,
     );
