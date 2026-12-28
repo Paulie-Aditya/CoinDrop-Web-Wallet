@@ -99,6 +99,8 @@ export interface DepositAddress {
   memo: string | null;
   /** XRP-style numeric tag; mutually exclusive with `memo` in practice */
   destinationTag: string | null;
+  /** something to know before sending, such as BTC's minimum */
+  note?: string | null;
 }
 
 export interface WithdrawEstimateInput {

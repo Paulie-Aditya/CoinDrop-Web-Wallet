@@ -137,6 +137,15 @@ export function Deposit() {
                     </p>
                   </div>
                 </div>
+                {deposit.data.note && (
+                  <div className={styles.warning} style={{ marginTop: 0, marginBottom: "1.1rem" }}>
+                    <Icon name="alertTriangle" size={16} />
+                    <div>
+                      <p className={styles.warningTitle}>Before you send {deposit.data.symbol}</p>
+                      <p className={styles.warningBody}>{deposit.data.note}</p>
+                    </div>
+                  </div>
+                )}
                 <p className="eyebrow">Your {deposit.data.chainName} address</p>
                 <div className={styles.qr}>
                   <QRCodeSVG
