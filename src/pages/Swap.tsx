@@ -5,7 +5,7 @@ import { PageShell } from "../components/PageShell";
 import { Icon } from "../components/Icon";
 import { StateBlock } from "../components/StateBlock";
 import { toApiError } from "../api/http";
-import { cleanAmount, formatUnits, formatUnitsPlain, toUnits } from "../lib/format";
+import { formatUnits, formatUnitsPlain } from "../lib/format";
 import { useDebounced } from "../lib/useDebounced";
 import { queryClient } from "../lib/queryClient";
 import { useCurrency } from "../features/currency/CurrencyContext";
@@ -23,35 +23,10 @@ import { SwapHistoryCard } from "../features/wallet/SwapHistoryCard";
 import { CoinMark, CoinPicker, type PickerCoin } from "../features/wallet/CoinPicker";
 import { ROUTE_NAME, chainIconsFor, chainKey, etaLabel, feeLabel, routeLabel } from "../features/wallet/swapLabels";
 import type { SwapAsset, SwapQuote } from "../api/types";
+import { currencySymbol } from "../features/wallet/swapMath";
+import { UnitToggle } from "../features/wallet/UnitToggle";
+import { useAmount } from "../features/wallet/useAmount";
 import styles from "./Swap.module.css";
-
-/** A fiat amount turned into a coin amount string, e.g. "0.00412000…", or "" if it can't be priced. */
-function coinFromFiat(fiat: string, fiatPerCoin: number, decimals: number): string {
-  const n = Number(fiat);
-  if (!(n > 0) || !(fiatPerCoin > 0)) return "";
-  const coins = n / fiatPerCoin;
-  if (!Number.isFinite(coins) || coins >= 1e21) return "";
-  return coins.toFixed(Math.min(decimals, 20));
-}
-
-/** What to show in the coin field after switching from fiat: at most 8 decimals, trailing zeros trimmed. */
-function trimCoin(plain: string): string {
-  const [whole, frac = ""] = plain.split(".");
-  const cut = frac.slice(0, 8).replace(/0+$/, "");
-  return cut ? `${whole}.${cut}` : whole;
-}
-
-/** "$", "₹", "€"… for a currency code, falling back to the code itself. */
-function currencySymbol(code: string): string {
-  try {
-    const part = new Intl.NumberFormat("en-US", { style: "currency", currency: code })
-      .formatToParts(0)
-      .find((p) => p.type === "currency");
-    return part?.value ?? code;
-  } catch {
-    return code;
-  }
-}
 
 /** "1 USDC = 0.000312 ETH", from what's actually swapped. */
 function rateLabel(q: SwapQuote): string | null {
@@ -98,7 +73,7 @@ function CoinButton({
 }
 
 export function Swap() {
-  const { money, fiatCode, fiatRate } = useCurrency();
+  const { money } = useCurrency();
   const balances = useBalances();
   const assets = useSwapAssets();
   const confirm = useSwapConfirm();
@@ -106,11 +81,6 @@ export function Swap() {
   const [params] = useSearchParams();
   const [fromSymbol, setFromSymbol] = useState(params.get("coin") ?? "");
   const [toSymbol, setToSymbol] = useState("");
-  const [amount, setAmount] = useState("");
-  // Type the amount in the coin, or in the display currency (converted at the balance's price).
-  const [mode, setMode] = useState<"coin" | "fiat">("coin");
-  // Max pressed: pay exactly the balance, whatever the fiat rounding says.
-  const [maxed, setMaxed] = useState(false);
   const [picker, setPicker] = useState<"from" | "to" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [swapId, setSwapId] = useState<number | null>(null);
@@ -129,17 +99,8 @@ export function Swap() {
     targets[0];
   const balance = from ? held.get(from.symbol) ?? "0" : "0";
 
-  // The from coin's price in the display currency, off the balance snapshot (always held).
-  const fromBalance = balances.data?.balances.find((b) => b.symbol === from?.symbol);
-  const heldCoins = from ? Number(formatUnitsPlain(balance, from.decimals)) : 0;
-  const fiatPerCoin =
-    fromBalance?.usdValue && heldCoins > 0 ? (Number(fromBalance.usdValue) / heldCoins) * fiatRate : null;
-  const inFiat = mode === "fiat" && fiatPerCoin !== null;
-  const fiatSymbol = currencySymbol(fiatCode);
-
-  const coinAmount = inFiat && from ? coinFromFiat(amount, fiatPerCoin, from.decimals) : amount;
-  const units = !from ? null : maxed ? (/[1-9]/.test(balance) ? balance : null) : toUnits(coinAmount, from.decimals);
-  const tooMuch = units !== null && BigInt(units) > BigInt(balance);
+  const amount = useAmount(balances.data?.balances.find((b) => b.symbol === from?.symbol));
+  const { units, tooMuch, unit } = amount;
   const settled = useDebounced(units, 600);
   const input =
     from && to && units !== null && !tooMuch && settled === units
@@ -156,8 +117,7 @@ export function Swap() {
     if (side === "from") {
       if (symbol === to?.symbol) setToSymbol(from?.symbol ?? "");
       setFromSymbol(symbol);
-      setAmount("");
-      setMaxed(false);
+      amount.clear();
     } else {
       setToSymbol(symbol);
     }
@@ -168,32 +128,13 @@ export function Swap() {
     if (!from || !to || !canFlip) return;
     setFromSymbol(to.symbol);
     setToSymbol(from.symbol);
-    setAmount("");
-    setMaxed(false);
+    amount.clear();
     setNotice(null);
   }
 
   function fillMax() {
-    if (!from) return;
     setNotice(null);
-    setMaxed(true);
-    setAmount(
-      inFiat
-        ? (Math.floor(heldCoins * fiatPerCoin * 100) / 100).toFixed(2)
-        : formatUnitsPlain(balance, from.decimals),
-    );
-  }
-
-  /** Flip between typing coins and typing money, keeping the same amount. */
-  function switchMode(next: "coin" | "fiat") {
-    if (next === mode || !from) return;
-    setMode(next);
-    if (next === "fiat" && fiatPerCoin !== null) {
-      const coins = units !== null ? Number(formatUnitsPlain(units, from.decimals)) : 0;
-      setAmount(coins > 0 ? (Math.round(coins * fiatPerCoin * 100) / 100).toFixed(2) : "");
-    } else if (next === "coin") {
-      setAmount(units !== null ? trimCoin(formatUnitsPlain(units, from.decimals)) : "");
-    }
+    amount.max();
   }
 
   function handleSwap(e: FormEvent) {
@@ -218,8 +159,7 @@ export function Swap() {
 
   function startOver() {
     setSwapId(null);
-    setAmount("");
-    setMaxed(false);
+    amount.clear();
     setNotice(null);
     confirm.reset();
   }
@@ -322,24 +262,19 @@ export function Swap() {
                   )}
                 </div>
                 <div className={styles.panelRow}>
-                  {inFiat && (
-                    <span className={styles.fiatPrefix} data-empty={!amount || undefined} aria-hidden="true">
-                      {fiatSymbol}
+                  {unit !== null && (
+                    <span className={styles.fiatPrefix} data-empty={!amount.text || undefined} aria-hidden="true">
+                      {currencySymbol(unit)}
                     </span>
                   )}
                   <input
                     id="swap-amount"
                     className={styles.amount}
-                    value={amount}
+                    value={amount.text}
                     onChange={(e) => {
-                      const next = cleanAmount(e.target.value, inFiat ? 2 : from?.decimals ?? 18);
-                      if (next !== null) {
-                        setAmount(next);
-                        setMaxed(false);
-                        setNotice(null);
-                      }
+                      if (amount.type(e.target.value)) setNotice(null);
                     }}
-                    aria-label={inFiat ? `Amount to pay, in ${fiatCode}` : undefined}
+                    aria-label={unit !== null ? `Amount to pay, in ${unit}` : undefined}
                     placeholder="0"
                     inputMode="decimal"
                     autoComplete="off"
@@ -356,7 +291,7 @@ export function Swap() {
                   <p className={styles.sub} data-tone={tooMuch ? "error" : undefined}>
                     {tooMuch
                       ? `You hold ${formatUnits(balance, from?.decimals ?? 0)} ${from?.symbol}`
-                      : inFiat
+                      : unit !== null
                         ? units !== null && from
                           ? `≈ ${formatUnits(units, from.decimals)} ${from.symbol}`
                           : " "
@@ -364,20 +299,13 @@ export function Swap() {
                           ? money(quote.amountUsd)
                           : " "}
                   </p>
-                  {from && fiatPerCoin !== null && (
-                    <div className={styles.unitToggle} role="group" aria-label="Enter the amount in">
-                      <button type="button" aria-pressed={!inFiat} onClick={() => switchMode("coin")}>
-                        {from.symbol}
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={inFiat}
-                        onClick={() => switchMode("fiat")}
-                        title={`Enter the amount in ${fiatCode}`}
-                      >
-                        {fiatSymbol === fiatCode ? fiatCode : `${fiatSymbol} ${fiatCode}`}
-                      </button>
-                    </div>
+                  {from && amount.money && (
+                    <UnitToggle
+                      symbol={from.symbol}
+                      money={amount.money}
+                      inMoney={unit !== null}
+                      onChange={(next) => next !== (unit !== null) && amount.switchUnit()}
+                    />
                   )}
                 </div>
               </div>
