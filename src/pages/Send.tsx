@@ -6,7 +6,7 @@ import { Button } from "../components/Button";
 import { StateBlock } from "../components/StateBlock";
 import { SuccessCheck } from "../components/SuccessCheck";
 import { toApiError } from "../api/http";
-import { formatUnits, toUnits } from "../lib/format";
+import { formatUnits } from "../lib/format";
 import { useCurrency } from "../features/currency/CurrencyContext";
 import { useSession } from "../features/auth/useSession";
 import { useBalances, useCurrencies } from "../features/wallet/useBalances";
@@ -16,7 +16,7 @@ import { readRecents, saveRecent } from "../features/wallet/recents";
 import { afterFailedConfirm, quoteIsStale, sameSend } from "../features/wallet/sendSafety";
 import { useSendConfirm, useSendEstimate } from "../features/wallet/useSend";
 import { AmountField } from "../features/wallet/AmountField";
-import { exceedsBalance } from "../features/wallet/exceedsBalance";
+import { useAmount } from "../features/wallet/useAmount";
 import { BalancesError } from "../features/wallet/BalancesError";
 import type { SendEstimate, SendEstimateInput, SendRecipient } from "../api/types";
 import { normalizeUsername, USERNAME_PATTERN } from "../api/username";
@@ -85,7 +85,6 @@ export function Send() {
   const [recipientInput, setRecipientInput] = useState("");
   const kind = RECIPIENT_KINDS.find((k) => k.id === recipientKind)!;
   const recipient = toRecipient(recipientKind, recipientInput);
-  const [amount, setAmount] = useState("");
 
   const [estimate, setEstimate] = useState<(SendEstimate & { quotedAt: number }) | null>(null);
   // The refreshed quote wasn't the send they had approved, so they're asked again.
@@ -98,10 +97,11 @@ export function Send() {
 
   // If the chosen coin is gone, choose again: never a different coin for the same amount.
   const selected = symbol ? holdings.find((b) => b.symbol === symbol) : holdings[0];
+  const amount = useAmount(selected);
+  const { units } = amount;
   const recents = user ? readRecents(user.id) : [];
 
-  const units = selected ? toUnits(amount, selected.decimals) : null;
-  const canReview = units !== null && !exceedsBalance(amount, selected);
+  const canReview = units !== null && !amount.tooMuch;
   const busy = estimateMutation.isPending || confirmMutation.isPending;
   const failure = confirmMutation.isError ? afterFailedConfirm(toApiError(confirmMutation.error).status) : null;
 
@@ -231,7 +231,7 @@ export function Send() {
               value={selected?.symbol ?? null}
               onChange={(next) => {
                 setSymbol(next);
-                setAmount("");
+                amount.clear();
               }}
               chainIcons={chainIconsFor(currencies.data ?? holdings)}
             />
@@ -319,7 +319,7 @@ export function Send() {
             </div>
           )}
 
-          <AmountField id="snd-amount" coin={selected} value={amount} onChange={setAmount} />
+          <AmountField id="snd-amount" coin={selected} amount={amount} />
 
           {estimateMutation.isError && (
             <p className={styles.error} role="alert">

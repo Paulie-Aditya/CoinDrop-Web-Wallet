@@ -76,6 +76,34 @@
   border: 1px solid var(--line);
   border-radius: var(--r);
 }
+/* the box is the field, so a "$" of any width sits inside it before the number */
+.amountBox {
+  display: flex;
+  align-items: center;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.amountBox .input {
+  min-width: 0;
+  border: 0;
+  background: none;
+}
+.amountBox:focus-within {
+  box-shadow: var(--ring);
+}
+.amountBox .input:focus-visible {
+  box-shadow: none;
+}
+.amountSign {
+  flex: none;
+  padding-left: 0.85rem;
+  font-size: 0.9rem;
+  color: var(--ink-200);
+}
+.amountSign + .input {
+  padding-left: 0.3rem;
+}
 .input::placeholder {
   color: var(--ink-500);
 }

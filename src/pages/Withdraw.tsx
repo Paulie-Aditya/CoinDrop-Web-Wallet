@@ -5,7 +5,7 @@ import { Icon } from "../components/Icon";
 import { Button } from "../components/Button";
 import { StateBlock } from "../components/StateBlock";
 import { toApiError } from "../api/http";
-import { formatUnits, relativeTime, toUnits } from "../lib/format";
+import { formatUnits, relativeTime } from "../lib/format";
 import { useCountdown } from "../lib/useCountdown";
 import { useCurrency } from "../features/currency/CurrencyContext";
 import { useBalances, useCurrencies } from "../features/wallet/useBalances";
@@ -13,7 +13,7 @@ import { CoinField } from "../features/wallet/CoinField";
 import { chainIconsFor } from "../features/wallet/swapLabels";
 import { useWithdrawConfirm, useWithdrawEstimate } from "../features/wallet/useWithdraw";
 import { AmountField } from "../features/wallet/AmountField";
-import { exceedsBalance } from "../features/wallet/exceedsBalance";
+import { useAmount } from "../features/wallet/useAmount";
 import { BalancesError } from "../features/wallet/BalancesError";
 import { findSaved, onNetwork } from "../features/wallet/savedAddresses";
 import { SavedAddressSheet } from "../features/wallet/SavedAddressSheet";
@@ -42,7 +42,6 @@ export function Withdraw() {
   const navigate = useNavigate();
   const [symbol, setSymbol] = useState(params.get("coin") ?? "");
   const [toAddress, setToAddress] = useState("");
-  const [amount, setAmount] = useState("");
   const [memo, setMemo] = useState("");
   const saved = useSavedAddresses().data ?? [];
   const [choosing, setChoosing] = useState(false);
@@ -59,6 +58,8 @@ export function Withdraw() {
 
   // If the chosen coin is gone, choose again: never a different coin for the same amount.
   const selected = symbol ? holdings.find((b) => b.symbol === symbol) : holdings[0];
+  const amount = useAmount(selected);
+  const { units } = amount;
   const activeSymbol = selected?.symbol ?? "";
   const savedHere = onNetwork(saved, selected?.chainId);
   const savedAs = estimate && findSaved(saved, selected?.chainId, estimate.toAddress, estimate.memo);
@@ -71,11 +72,10 @@ export function Withdraw() {
       setMemo("");
     }
     setSymbol(next);
-    setAmount("");
+    amount.clear();
   }
 
-  const units = selected ? toUnits(amount, selected.decimals) : null;
-  const canReview = units !== null && !exceedsBalance(amount, selected);
+  const canReview = units !== null && !amount.tooMuch;
 
   function requestEstimate(input: WithdrawEstimateInput) {
     confirmMutation.reset();
@@ -187,7 +187,7 @@ export function Withdraw() {
             />
           </div>
 
-          <AmountField id="wd-amount" coin={selected} value={amount} onChange={setAmount} />
+          <AmountField id="wd-amount" coin={selected} amount={amount} />
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="wd-memo">

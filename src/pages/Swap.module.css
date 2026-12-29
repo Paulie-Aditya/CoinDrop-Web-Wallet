@@ -196,33 +196,6 @@
   color: var(--ink-500);
 }
 
-.unitToggle {
-  flex: none;
-  display: inline-flex;
-  padding: 0.12rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(8, 15, 51, 0.45);
-}
-.unitToggle button {
-  padding: 0.1rem 0.55rem;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--ink-300);
-  font: 600 0.68rem/1.5 var(--font);
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
-}
-.unitToggle button:hover:not([aria-pressed="true"]) {
-  color: var(--ink);
-}
-.unitToggle button[aria-pressed="true"] {
-  background: var(--gold-dim);
-  color: var(--gold);
-}
-
 /* coin pill */
 .coin {
   flex: none;

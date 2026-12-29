@@ -1,58 +1,84 @@
-import { cleanAmount, formatUnitsPlain } from "../../lib/format";
+import { formatUnits, formatUnitsPlain } from "../../lib/format";
 import { useCurrency } from "../currency/CurrencyContext";
-import { exceedsBalance } from "./exceedsBalance";
+import { pricePerCoin } from "./amountEntry";
+import { currencySymbol } from "./swapMath";
+import { UnitToggle } from "./UnitToggle";
+import type { Amount } from "./useAmount";
 import type { Balance } from "../../api/types";
 import styles from "../../pages/WalletActions.module.css";
 
 interface AmountFieldProps {
   id: string;
   coin: Balance | undefined;
-  value: string;
-  onChange: (amount: string) => void;
+  amount: Amount;
 }
 
-/** How much to send or withdraw: Max, the rough fiat value, and a warning before submitting too much. */
-export function AmountField({ id, coin, value, onChange }: AmountFieldProps) {
+/** How much to send or withdraw, in the coin or in money: Max, what it comes to in the
+ *  other one, and a warning before submitting too much. */
+export function AmountField({ id, coin, amount }: AmountFieldProps) {
   const { money } = useCurrency();
-  const held = coin ? formatUnitsPlain(coin.amount, coin.decimals) : "0";
-  const tooMuch = exceedsBalance(value, coin);
+  const { text, units, tooMuch, unit } = amount;
 
   // Priced off the cached balance: a sense of scale before the real quote.
-  const typed = Number(value);
-  const usd =
-    coin?.usdValue && Number(held) > 0 && typed > 0 ? (typed * Number(coin.usdValue)) / Number(held) : null;
+  const price = pricePerCoin(coin, 1);
+  const about =
+    !coin || units === null
+      ? null
+      : unit !== null
+        ? `${formatUnits(units, coin.decimals)} ${coin.symbol}`
+        : price !== null
+          ? money(Number(formatUnitsPlain(units, coin.decimals)) * price)
+          : null;
+  const holding =
+    coin &&
+    `You hold ${formatUnitsPlain(coin.amount, coin.decimals)} ${coin.symbol}${unit === null ? "" : `, worth ${money(coin.usdValue)}`}`;
 
   return (
     <div className={styles.field}>
-      <label className={styles.label} htmlFor={id}>
-        Amount
-      </label>
+      <div className={styles.labelRow}>
+        <label className={styles.label} htmlFor={id}>
+          Amount
+        </label>
+        {coin && amount.money && (
+          <UnitToggle
+            symbol={coin.symbol}
+            money={amount.money}
+            inMoney={unit !== null}
+            onChange={(next) => next !== (unit !== null) && amount.switchUnit()}
+          />
+        )}
+      </div>
       <div className={styles.row}>
-        <input
-          id={id}
-          className={styles.input}
-          value={value}
-          onChange={(e) => {
-            const next = cleanAmount(e.target.value, coin?.decimals ?? 18);
-            if (next !== null) onChange(next);
-          }}
-          placeholder="0.00"
-          inputMode="decimal"
-          autoComplete="off"
-          aria-invalid={tooMuch || undefined}
-          aria-describedby={`${id}-held`}
-          required
-        />
+        <div className={styles.amountBox}>
+          {unit !== null && (
+            <span className={styles.amountSign} aria-hidden="true">
+              {currencySymbol(unit)}
+            </span>
+          )}
+          <input
+            id={id}
+            className={styles.input}
+            value={text}
+            onChange={(e) => amount.type(e.target.value)}
+            aria-label={coin ? `Amount in ${unit ?? coin.symbol}` : undefined}
+            placeholder="0.00"
+            inputMode="decimal"
+            autoComplete="off"
+            aria-invalid={tooMuch || undefined}
+            aria-describedby={`${id}-held`}
+            required
+          />
+        </div>
         {coin && (
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => onChange(held)}>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={amount.max}>
             Max
           </button>
         )}
       </div>
-      {usd !== null && <span className={styles.hint}>≈ {money(usd)}</span>}
+      {about !== null && <span className={styles.hint}>≈ {about}</span>}
       {coin && (
         <span id={`${id}-held`} className={tooMuch ? styles.error : styles.hint} role={tooMuch ? "alert" : undefined}>
-          {tooMuch ? `That's more than you have. You hold ${held} ${coin.symbol}.` : `You hold ${held} ${coin.symbol}`}
+          {tooMuch ? `That's more than you have. ${holding}.` : holding}
         </span>
       )}
     </div>
