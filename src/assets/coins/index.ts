@@ -553,6 +553,7 @@ export const COIN_ICONS: Record<string, string> = {
   SOLUSDC: usdc,
   BASEUSDC: usdc,
   BNBUSDT: usdt,
+  POLUSDT: usdt,
   TRXUSDT: usdt,
   SOL: sol,
   TRX: trx,
