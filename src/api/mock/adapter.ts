@@ -1,6 +1,6 @@
 import { AxiosError, type AxiosAdapter, type AxiosResponse } from "axios";
 import { MOCK_BALANCES, MOCK_CURRENCIES, MOCK_TRANSACTIONS, MOCK_USER } from "./data";
-import type { LinkOffer, LinkPlatform, LinksResponse, SavedAddress, Swap, SwapQuote, Transaction, TransactionsResponse, WithdrawHistoryItem } from "../types";
+import type { LinkOffer, LinkPlatform, LinksResponse, SavedAddress, Swap, SwapQuote, Transaction, TransactionsResponse, WalletNotification, WithdrawHistoryItem } from "../types";
 
 /* A tiny in-browser stand-in for the wallet backend. Auth state lives in
  * sessionStorage so a page reload keeps you logged in but a new tab doesn't.
@@ -37,6 +37,15 @@ export const mockSession = {
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const PAGE_SIZE = 8;
+
+const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+let mockNotifications: WalletNotification[] = [
+  { symbol: "BNBUSDT", decimals: 18, amount: "5307304428663639086", usdValue: "5.30", shown: "5.30 USDT", network: "BNB Chain", hours: 11 },
+  { symbol: "BTC", decimals: 8, amount: "17118", usdValue: "8.22", shown: "0.0001711 BTC", network: null, hours: 12 },
+  { symbol: "BASEUSDC", decimals: 6, amount: "25000000", usdValue: "25.00", shown: "25 USDC", network: "Base", hours: 20 },
+  { symbol: "LTC", decimals: 8, amount: "4629757", usdValue: "1.95", shown: "0.04629 LTC", network: null, hours: 72 },
+  { symbol: "DORK", decimals: 8, amount: "123456789012345", usdValue: null, shown: "1,234,567.89 DORK", network: null, hours: 400 },
+].map(({ hours, ...n }, i) => ({ ...n, id: i + 1, kind: "deposit", txHash: null, chainName: null, seen: i > 1, createdAt: hoursAgo(hours) }));
 
 function transactionsPage(params: URLSearchParams): TransactionsResponse {
   const direction = params.get("direction"); // received | sent | all
@@ -352,6 +361,15 @@ export const mockAdapter: AxiosAdapter = async (config) => {
   if (addressMatch && method === "delete") {
     mockAddresses = mockAddresses.filter((a) => a.id !== Number(addressMatch[1]));
     return ok("", config);
+  }
+
+  if (path === "/wallet/notifications" && method === "get") {
+    return ok({ notifications: mockNotifications, nextCursor: null, unseenCount: mockNotifications.filter((n) => !n.seen).length }, config);
+  }
+
+  if (path.startsWith("/wallet/notifications/") && path.endsWith("seen") && method === "post") {
+    mockNotifications = mockNotifications.map((n) => (path.endsWith(`/${n.id}/seen`) || path === "/wallet/notifications/seen" ? { ...n, seen: true } : n));
+    return ok({ status: "seen" }, config);
   }
 
   if (path.startsWith("/wallet/links")) {

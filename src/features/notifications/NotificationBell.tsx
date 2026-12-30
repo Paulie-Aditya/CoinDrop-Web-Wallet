@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { CoinChip } from "../../components/CoinChip";
 import { Icon } from "../../components/Icon";
 import { CoinLoader } from "../../components/CoinLoader";
 import { StateBlock } from "../../components/StateBlock";
@@ -13,10 +14,6 @@ import {
 } from "./useNotifications";
 import { PushToggle } from "./PushToggle";
 import styles from "./NotificationBell.module.css";
-
-const KIND_LABEL: Record<string, string> = {
-  deposit: "Deposit received",
-};
 
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
@@ -101,7 +98,8 @@ export function NotificationBell() {
               <>
                 <ul className={styles.rows}>
                   {rows.map((n) => {
-                    const amount = `${formatUnits(n.amount, n.decimals)} ${n.symbol}`;
+                    const exact = `${formatUnits(n.amount, n.decimals)} ${n.symbol}`;
+                    const from = [n.usdValue && money(n.usdValue), n.network && `via ${n.network}`].filter(Boolean).join(" ");
                     return (
                       <li key={n.id} className={styles.row}>
                         <button
@@ -110,18 +108,19 @@ export function NotificationBell() {
                           data-seen={n.seen}
                           onClick={() => !n.seen && markSeen.mutate(n.id)}
                         >
-                          <span className={styles.dot} aria-hidden="true" />
+                          <CoinChip symbol={n.symbol} size={32} />
                           <span className={styles.rowMain}>
-                            <span className={styles.rowTitle}>
-                              {KIND_LABEL[n.kind] ?? n.kind} — {amount}
+                            <span className={styles.rowTitle} title={exact}>
+                              You received {n.shown ?? exact}
                             </span>
                             <span className={styles.rowMeta}>
-                              {n.usdValue ? `${money(n.usdValue)} · ` : ""}
+                              {from && `${from} · `}
                               <time dateTime={n.createdAt} title={absoluteTime(n.createdAt)}>
                                 {relativeTime(n.createdAt)}
                               </time>
                             </span>
                           </span>
+                          {!n.seen && <span className={styles.dot} role="img" aria-label="Unread" />}
                         </button>
                       </li>
                     );

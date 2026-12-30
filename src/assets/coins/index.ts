@@ -551,6 +551,9 @@ export const COIN_ICONS: Record<string, string> = {
   // same underlying asset, bridged to another chain — same icon
   POLUSDC: usdc,
   SOLUSDC: usdc,
+  BASEUSDC: usdc,
+  BNBUSDT: usdt,
+  TRXUSDT: usdt,
   SOL: sol,
   TRX: trx,
   DOGE: doge,
