@@ -6,8 +6,11 @@ export async function fetchPushKey(): Promise<string | null> {
   return data.publicKey;
 }
 
-export async function savePushSubscription(subscription: PushSubscription): Promise<void> {
-  await http.post("/wallet/notifications/push", subscription.toJSON());
+/** Without `tips` the device keeps its choice. Returns whether it gets tip alerts;
+ *  undefined from a backend that doesn't have them yet. */
+export async function savePushSubscription(subscription: PushSubscription, tips?: boolean): Promise<boolean | undefined> {
+  const { data } = await http.post<{ tips?: boolean }>("/wallet/notifications/push", { ...subscription.toJSON(), tips });
+  return data.tips;
 }
 
 export async function removePushSubscription(endpoint: string): Promise<void> {

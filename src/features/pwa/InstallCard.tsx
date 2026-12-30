@@ -17,10 +17,10 @@ export function InstallCard() {
         {offer === "ios" ? (
           <p className={styles.body}>
             Tap <Icon name="upload" size={15} className={styles.share} /> <strong>Share</strong>, then{" "}
-            <strong>Add to Home Screen</strong>. You can turn on deposit alerts there too.
+            <strong>Add to Home Screen</strong>. You can turn on alerts there too.
           </p>
         ) : (
-          <p className={styles.body}>Opens full screen, and can alert you when a deposit lands.</p>
+          <p className={styles.body}>Opens full screen, and can alert you when a deposit or a tip lands.</p>
         )}
       </div>
       {offer === "prompt" && (
