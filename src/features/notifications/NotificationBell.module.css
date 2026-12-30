@@ -68,8 +68,8 @@
 
 .rowButton {
   display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
+  align-items: center;
+  gap: 0.75rem;
   width: 100%;
   padding: 0.65rem 0.6rem;
   border-radius: var(--r);
@@ -83,23 +83,20 @@
   flex: none;
   width: 8px;
   height: 8px;
-  margin-top: 0.4rem;
   border-radius: 50%;
   background: var(--gold);
-}
-.rowButton[data-seen="true"] .dot {
-  background: transparent;
 }
 
 .rowMain {
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: 0.2rem;
   min-width: 0;
 }
 
 .rowTitle {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: 500;
   color: var(--ink);
 }

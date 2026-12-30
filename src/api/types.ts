@@ -275,6 +275,10 @@ export interface WalletNotification {
   seen: boolean;
   /** ISO 8601 */
   createdAt: string;
+  /** "5.30 USDT": the amount as the alerts put it. Only /wallet/notifications sends these two. */
+  shown?: string;
+  /** "BNB Chain", for coins kept once per network. */
+  network?: string | null;
 }
 
 export interface NotificationsResponse {
