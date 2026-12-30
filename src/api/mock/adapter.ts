@@ -254,13 +254,21 @@ export const mockAdapter: AxiosAdapter = async (config) => {
       {
         symbol: coin!.symbol,
         chainName: coin!.chainName,
-        address: coin!.chainId === 1 || coin!.chainId === 56 ? "0x9f3c0d5be2a1c4e7b8d6f2a3c5e7d9b1a3c5e7f9" : `mock-${coin!.symbol.toLowerCase()}-deposit-address`,
+        address: coin!.symbol === "LNBTC" ? "nova42@pay.example.com" : coin!.chainId === 1 || coin!.chainId === 56 ? "0x9f3c0d5be2a1c4e7b8d6f2a3c5e7d9b1a3c5e7f9" : `mock-${coin!.symbol.toLowerCase()}-deposit-address`,
         memo: coin!.chainName === "WAX" ? "nova42" : null,
         destinationTag: coin!.chainName === "XRP" && memo ? "4242" : null,
         note: coin!.symbol === "BTC" ? "Deposit at least $5 of BTC. Smaller deposits wait until yours add up to that." : null,
+        lnurl: coin!.symbol === "LNBTC" ? "LNURL1DP68GURN8GHJ7URP0YHX27RPD4CXCEFWVDHK6TEWWAJKCMPDDDHX7AMW9AKXUATJD3CZ7MN0WESNGVSNGNKML" : null,
       },
       config,
     );
+  }
+
+  if (path === "/wallet/deposit/LNBTC/invoice" && method === "post") {
+    if (!mockSession.isActive()) fail(401, "Not signed in", config);
+    const { amount } = JSON.parse(String(config.data)) as { amount: string };
+    if (Number(amount) < 200) fail(400, "The smallest deposit is $0.10.", config);
+    return ok({ invoice: `lnbc${amount}0n1${"q9x8gf2tvd".repeat(28)}`, amount, expiresInSeconds: 86400 }, config);
   }
 
   if (path === "/wallet/currencies" && method === "get") {

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { toApiError } from "../../api/http";
 import type { WithdrawStatus } from "../../api/types";
 import { Button } from "../../components/Button";
+import { isInvoice } from "./lightning";
 import { findSaved } from "./savedAddresses";
 import { useSaveAddress, useSavedAddresses } from "./useSavedAddresses";
 import styles from "./SavedAddresses.module.css";
@@ -13,7 +14,7 @@ export function SaveAddress({ withdrawal: w }: { withdrawal: WithdrawStatus }) {
   const [naming, setNaming] = useState(false);
   const [label, setLabel] = useState("");
 
-  if (!saved || w.chainId == null || w.status === "failed") return null;
+  if (!saved || w.chainId == null || w.status === "failed" || isInvoice(w.toAddress)) return null;
   const existing = findSaved(saved, w.chainId, w.toAddress, w.memo);
   if (existing) return <p className={styles.meta}>Saved as {existing.label}</p>;
 

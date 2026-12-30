@@ -2,6 +2,7 @@ import { http } from "./http";
 import type {
   BalancesResponse,
   DepositAddress,
+  DepositInvoice,
   DepositsResponse,
   SendConfirmResult,
   SendEstimate,
@@ -57,6 +58,15 @@ export async function fetchTransactions(
 export async function fetchDepositAddress(symbol: string): Promise<DepositAddress> {
   const { data } = await http.get<DepositAddress>(
     `/wallet/deposit/${encodeURIComponent(symbol)}`,
+  );
+  return data;
+}
+
+/** LNBTC only: for exchanges that don't pay Lightning addresses. `amount` in satoshis. */
+export async function createDepositInvoice(symbol: string, amount: string): Promise<DepositInvoice> {
+  const { data } = await http.post<DepositInvoice>(
+    `/wallet/deposit/${encodeURIComponent(symbol)}/invoice`,
+    { amount },
   );
   return data;
 }

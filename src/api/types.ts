@@ -125,13 +125,24 @@ export interface DepositAddress {
   destinationTag: string | null;
   /** something to know before sending, such as BTC's minimum */
   note?: string | null;
+  /** the same Lightning address for wallets that only take LNURLs; null for other coins */
+  lnurl?: string | null;
+}
+
+export interface DepositInvoice {
+  /** a Lightning payment request, good for one payment of exactly `amount` */
+  invoice: string;
+  /** satoshis */
+  amount: string;
+  expiresInSeconds: number;
 }
 
 export interface WithdrawEstimateInput {
   symbol: string;
   toAddress: string;
   /** smallest-unit integer string, same convention as balances/transactions —
-   *  convert the user's typed decimal amount with `parseUnits` first */
+   *  convert the user's typed decimal amount with `parseUnits` first. Ignored for a
+   *  Lightning invoice that names its own. */
   amount: string;
   memo?: string;
 }
@@ -201,6 +212,8 @@ export interface WithdrawStatus {
   txHash: string | null;
   /** ready-to-click block-explorer link for txHash; null until then */
   explorerUrl: string | null;
+  /** why it failed */
+  error?: string | null;
 }
 
 /** exactly one way of addressing the recipient */

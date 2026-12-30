@@ -15,6 +15,7 @@ import { useWithdrawConfirm, useWithdrawEstimate } from "../features/wallet/useW
 import { AmountField } from "../features/wallet/AmountField";
 import { useAmount } from "../features/wallet/useAmount";
 import { BalancesError } from "../features/wallet/BalancesError";
+import { invoiceSats, isFreeTransfer, isInvoice, LIGHTNING, shortAddress } from "../features/wallet/lightning";
 import { findSaved, onNetwork } from "../features/wallet/savedAddresses";
 import { SavedAddressSheet } from "../features/wallet/SavedAddressSheet";
 import { useSavedAddresses } from "../features/wallet/useSavedAddresses";
@@ -59,7 +60,9 @@ export function Withdraw() {
   // If the chosen coin is gone, choose again: never a different coin for the same amount.
   const selected = symbol ? holdings.find((b) => b.symbol === symbol) : holdings[0];
   const amount = useAmount(selected);
-  const { units } = amount;
+  // A Lightning invoice sets its own amount.
+  const asked = selected?.symbol === LIGHTNING ? invoiceSats(toAddress) : null;
+  const units = asked ?? amount.units;
   const activeSymbol = selected?.symbol ?? "";
   const savedHere = onNetwork(saved, selected?.chainId);
   const savedAs = estimate && findSaved(saved, selected?.chainId, estimate.toAddress, estimate.memo);
@@ -75,7 +78,7 @@ export function Withdraw() {
     amount.clear();
   }
 
-  const canReview = units !== null && !amount.tooMuch;
+  const canReview = units !== null && (asked === null ? !amount.tooMuch : !!selected && BigInt(asked) <= BigInt(selected.amount));
 
   function requestEstimate(input: WithdrawEstimateInput) {
     confirmMutation.reset();
@@ -178,7 +181,7 @@ export function Withdraw() {
               className={styles.input}
               value={toAddress}
               onChange={(e) => setToAddress(e.target.value)}
-              placeholder="Paste the receiving address"
+              placeholder={activeSymbol === LIGHTNING ? "Paste an invoice (lnbc…) or name@domain" : "Paste the receiving address"}
               autoCapitalize="off"
               autoCorrect="off"
               autoComplete="off"
@@ -187,7 +190,21 @@ export function Withdraw() {
             />
           </div>
 
-          <AmountField id="wd-amount" coin={selected} amount={amount} />
+          {asked === null || !selected ? (
+            <AmountField id="wd-amount" coin={selected} amount={amount} />
+          ) : (
+            <div className={styles.field}>
+              <span className={styles.label}>Amount</span>
+              <span className="mono">
+                {formatUnits(asked, selected.decimals)} {selected.symbol}
+              </span>
+              <span className={canReview ? styles.hint : styles.error} role={canReview ? undefined : "alert"}>
+                {canReview
+                  ? "The invoice sets the amount. Fees come on top."
+                  : `That's more than you have. You hold ${formatUnits(selected.amount, selected.decimals)} ${selected.symbol}.`}
+              </span>
+            </div>
+          )}
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="wd-memo">
@@ -277,13 +294,17 @@ export function Withdraw() {
             </div>
           </div>
 
+          {isFreeTransfer(estimate) && (
+            <p className={styles.hint}>This is a CoinDrop address, so it arrives at once and is free.</p>
+          )}
+
           <div className={styles.addressBlock}>
             <p className={styles.label}>
               To
               {savedAs && ` ${savedAs.label}, saved ${relativeTime(savedAs.createdAt)}`}
             </p>
             <div className={styles.addressRow}>
-              <span className={`${styles.address} mono`}>{estimate.toAddress}</span>
+              <span className={`${styles.address} mono`}>{isInvoice(estimate.toAddress) ? shortAddress(estimate.toAddress) : estimate.toAddress}</span>
             </div>
             {estimate.memo && (
               <>

@@ -11,6 +11,7 @@ import { queryClient } from "../../lib/queryClient";
 import { formatUnits } from "../../lib/format";
 import { useCurrency } from "../currency/CurrencyContext";
 import { SaveAddress } from "./SaveAddress";
+import { isInvoice, shortAddress, wasRefunded } from "./lightning";
 import { useWithdrawStatus } from "./useWithdraw";
 import styles from "../../pages/WalletActions.module.css";
 
@@ -80,7 +81,7 @@ export function WithdrawStatusPanel({ id }: WithdrawStatusPanelProps) {
         <div className={styles.addressBlock}>
           <p className={styles.label}>To</p>
           <div className={styles.addressRow}>
-            <span className={`${styles.address} mono`}>{data.toAddress}</span>
+            <span className={`${styles.address} mono`}>{isInvoice(data.toAddress) ? shortAddress(data.toAddress) : data.toAddress}</span>
             <CopyButton value={data.toAddress} />
           </div>
           {data.memo && <p className={styles.hint}>Memo {data.memo}</p>}
@@ -117,6 +118,19 @@ export function WithdrawStatusPanel({ id }: WithdrawStatusPanelProps) {
             Back to wallet
           </Link>
         </div>
+      </div>
+    );
+  }
+
+  if (data.status === "failed" && wasRefunded(data.error)) {
+    return (
+      <div className={styles.doneWrap}>
+        <StateBlock tone="error" title="Withdrawal not sent">
+          {data.error}
+        </StateBlock>
+        <Link to="/wallet" className="btn btn--primary">
+          Back to wallet
+        </Link>
       </div>
     );
   }

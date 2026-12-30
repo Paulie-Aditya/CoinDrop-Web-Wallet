@@ -112,18 +112,36 @@ Generates a wallet on first request, returns the same one after. `404` (with a
   "chainName": "BitcoinIII",
   "address": "1MdFA8pWRV3DqE6yNaAo7LNyrrrXsUbc5K",
   "memo": null,              // set for shared-hot-wallet coins (WAX, XRP, XLM, …)
-  "destinationTag": null     // XRP-style numeric tag; mutually exclusive with memo
+  "destinationTag": null,    // XRP-style numeric tag; mutually exclusive with memo
+  "note": null,              // something to show before the user sends
+  "lnurl": null              // LNBTC only: the same address for wallets that only take LNURLs
 }
 ```
 
 When `memo`/`destinationTag` is set, the frontend shows it as a hard requirement
 right under the address — don't omit it for coins that need it.
 
+## `POST /wallet/deposit/LNBTC/invoice`
+
+Body: `{ "amount": "100000" }`, in satoshis. For exchanges that don't pay Lightning
+addresses. `400` under $0.10 or over 1 BTC, `404` for any other coin, `503` when one can't
+be made right now.
+
+```jsonc
+{ "invoice": "lnbc1m1…", "amount": "100000", "expiresInSeconds": 86400 }
+```
+
+It can be paid once, with exactly `amount`, and is then credited like any deposit.
+
 ## `POST /wallet/withdraw/estimate`
 
 Body: `{ "symbol": "BC3", "toAddress": "...", "amount": "500000000", "memo": null }`
 — **`amount` is a smallest-unit integer string**, same as everywhere else (5 BC3
 at 8 decimals is `"500000000"`, not `"5"`). No side effects.
+
+LNBTC (Bitcoin over Lightning) goes to an invoice (`lnbc…`) or a Lightning address
+(`name@domain`). An invoice that names its amount is paid exactly that, fees on top, so
+the answer's `amount` is what to show. `gasFee` is `"0"` when it's another CoinDrop user's.
 
 ```jsonc
 {
