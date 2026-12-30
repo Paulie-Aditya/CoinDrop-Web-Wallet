@@ -29,6 +29,7 @@ const COINS: Record<string, CoinDef> = {
   XRP: { currencyId: 7, symbol: "XRP", name: "XRP", decimals: 6, chainId: 100008, chainName: "XRP", isToken: false },
   TRX: { currencyId: 8, symbol: "TRX", name: "Tron", decimals: 6, chainId: 728126428, chainName: "Tron", isToken: false },
   WAXP: { currencyId: 9, symbol: "WAXP", name: "WAX", decimals: 8, chainId: 100009, chainName: "WAX", isToken: false },
+  LNBTC: { currencyId: 12, symbol: "LNBTC", name: "Bitcoin (Lightning)", decimals: 8, chainId: 100022, chainName: "Lightning", isToken: false },
 };
 
 const balance = (sym: keyof typeof COINS, amount: string, usdValue: string): Balance => ({
@@ -47,6 +48,7 @@ const BALANCES: Balance[] = [
   balance("XRP", "210000000", "109.20"),
   balance("LTC", "320000000", "262.40"),
   balance("WAXP", "150000000000", "67.50"),
+  balance("LNBTC", "100000", "64.00"),
 ];
 
 /** GET /wallet/currencies: every coin, held or not. */

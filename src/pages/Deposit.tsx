@@ -12,6 +12,7 @@ import { CoinField } from "../features/wallet/CoinField";
 import type { PickerCoin } from "../features/wallet/CoinPicker";
 import { chainIconsFor } from "../features/wallet/swapLabels";
 import { useDepositAddress } from "../features/wallet/useDeposit";
+import { LIGHTNING } from "../features/wallet/lightning";
 import styles from "./WalletActions.module.css";
 
 export function Deposit() {
@@ -132,8 +133,9 @@ export function Deposit() {
                   <div>
                     <p className={styles.warningTitle}>Use the {deposit.data.chainName} network only</p>
                     <p className={styles.warningBody}>
-                      Send only {deposit.data.symbol} to this address. Another coin, or {deposit.data.symbol} on a
-                      different network, won't be credited and may be lost.
+                      {deposit.data.symbol === LIGHTNING
+                        ? "Send only Bitcoin over Lightning to this address. Another coin, or Bitcoin sent on-chain, won't be credited and may be lost."
+                        : `Send only ${deposit.data.symbol} to this address. Another coin, or ${deposit.data.symbol} on a different network, won't be credited and may be lost.`}
                     </p>
                   </div>
                 </div>
@@ -149,7 +151,7 @@ export function Deposit() {
                 <p className="eyebrow">Your {deposit.data.chainName} address</p>
                 <div className={styles.qr}>
                   <QRCodeSVG
-                    value={deposit.data.address}
+                    value={deposit.data.lnurl ?? deposit.data.address}
                     title={`QR code of your ${deposit.data.symbol} deposit address`}
                     size={176}
                     level="M"
@@ -160,6 +162,17 @@ export function Deposit() {
                   <span className={`${styles.address} mono`}>{deposit.data.address}</span>
                   <CopyButton value={deposit.data.address} />
                 </div>
+                {deposit.data.lnurl && (
+                  <>
+                    <p className="eyebrow" style={{ marginTop: "1.1rem" }}>
+                      If your wallet asks for an LNURL
+                    </p>
+                    <div className={styles.addressRow}>
+                      <span className={`${styles.address} mono`}>{deposit.data.lnurl}</span>
+                      <CopyButton value={deposit.data.lnurl} />
+                    </div>
+                  </>
+                )}
 
                 {(deposit.data.memo || deposit.data.destinationTag) && (
                   <div className={styles.warning}>

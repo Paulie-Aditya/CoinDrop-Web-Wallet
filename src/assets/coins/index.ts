@@ -543,6 +543,7 @@ import zrx from "./zrx.png";
  *  Keep the monogram fallback in CoinChip.tsx for any future coin without one. */
 export const COIN_ICONS: Record<string, string> = {
   BTC: btc,
+  LNBTC: btc,
   ETH: eth,
   USDT: usdt,
   BNB: bnb,
