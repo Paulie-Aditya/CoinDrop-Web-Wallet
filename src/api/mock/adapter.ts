@@ -1,6 +1,6 @@
 import { AxiosError, type AxiosAdapter, type AxiosResponse } from "axios";
 import { MOCK_BALANCES, MOCK_CURRENCIES, MOCK_TRANSACTIONS, MOCK_USER } from "./data";
-import type { SavedAddress, Swap, SwapQuote, Transaction, TransactionsResponse, WithdrawHistoryItem } from "../types";
+import type { LinkOffer, LinkPlatform, LinksResponse, SavedAddress, Swap, SwapQuote, Transaction, TransactionsResponse, WithdrawHistoryItem } from "../types";
 
 /* A tiny in-browser stand-in for the wallet backend. Auth state lives in
  * sessionStorage so a page reload keeps you logged in but a new tab doesn't.
@@ -177,6 +177,25 @@ let mockAddresses: SavedAddress[] = [
   { id: 1, label: "Binance", address: "ltc1qexampleexampleexampleexampleexample00", memo: null, chainId: 100003, chainName: "Litecoin", createdAt: new Date(Date.now() - 9 * 86_400_000).toISOString() },
 ];
 
+/* Linking: survives the reload that stands in for the other platform's login. Kick is
+ * new, Telegram has its own balance; a second Telegram after that is refused. */
+const LINKS_KEY = "coindrop.mock.links";
+interface MockLinks extends LinksResponse {
+  doneAt?: number;
+  pending?: LinkOffer;
+}
+const readLinks = (): MockLinks =>
+  JSON.parse(sessionStorage.getItem(LINKS_KEY) ?? "null") ?? { accounts: [{ platform: "discord", username: "nova" }], offer: null };
+const writeLinks = (links: MockLinks) => sessionStorage.setItem(LINKS_KEY, JSON.stringify(links));
+
+export function mockOfferLink(platform: LinkPlatform): void {
+  const merge = platform === "telegram";
+  writeLinks({
+    ...readLinks(),
+    offer: { id: Date.now(), platform, username: `nova_${platform}`, kind: merge ? "merge" : "new", totalUsd: merge ? "42.18" : null, detail: null },
+  });
+}
+
 // Mock usernames: someone else already has "taken_name"; the mock user starts with none.
 const mockHandles = new Map<string, "me" | "other">([["taken_name", "other"]]);
 let mockHandle: string | null = null;
@@ -333,6 +352,26 @@ export const mockAdapter: AxiosAdapter = async (config) => {
   if (addressMatch && method === "delete") {
     mockAddresses = mockAddresses.filter((a) => a.id !== Number(addressMatch[1]));
     return ok("", config);
+  }
+
+  if (path.startsWith("/wallet/links")) {
+    if (!mockSession.isActive()) fail(401, "Not signed in", config);
+    const links = readLinks();
+    if (path === "/wallet/links") return ok({ accounts: links.accounts, offer: links.offer }, config);
+    if (method === "delete") {
+      writeLinks({ ...links, offer: null });
+      return ok("", config);
+    }
+    if (method === "post") {
+      writeLinks({ ...links, offer: null, pending: links.offer ?? undefined, doneAt: Date.now() + 3000 });
+      return ok({ status: "linking", detail: null }, config);
+    }
+    if (Date.now() < (links.doneAt ?? 0)) return ok({ status: "linking", detail: null }, config);
+    const { pending } = links;
+    if (pending && !links.accounts.some((a) => a.platform === pending.platform)) {
+      writeLinks({ accounts: [...links.accounts, pending], offer: null });
+    }
+    return ok({ status: "linked", detail: null }, config);
   }
 
   if (path === "/wallet/username" && method === "get") {

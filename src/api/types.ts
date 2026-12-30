@@ -23,6 +23,30 @@ export interface SessionUser {
   publicId: number;
 }
 
+export type LinkPlatform = Extract<AuthPlatform, "discord" | "telegram" | "kick">;
+
+/** An account they just logged in to, waiting for their yes to share this wallet. */
+export interface LinkOffer {
+  id: number;
+  platform: LinkPlatform;
+  username: string;
+  /** new: nothing to merge; merge: it has its own balance, `totalUsd`; blocked: `detail` says why */
+  kind: "new" | "merge" | "blocked";
+  totalUsd: string | null;
+  detail: string | null;
+}
+
+/** GET /wallet/links */
+export interface LinksResponse {
+  accounts: { platform: LinkPlatform; username: string | null }[];
+  offer: LinkOffer | null;
+}
+
+export interface LinkOutcome {
+  status: "linking" | "linked" | "failed";
+  detail: string | null;
+}
+
 export interface Balance {
   currencyId: number;
   symbol: string;
