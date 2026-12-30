@@ -121,6 +121,18 @@ Generates a wallet on first request, returns the same one after. `404` (with a
 When `memo`/`destinationTag` is set, the frontend shows it as a hard requirement
 right under the address — don't omit it for coins that need it.
 
+## `POST /wallet/deposit/LNBTC/invoice`
+
+Body: `{ "amount": "100000" }`, in satoshis. For exchanges that don't pay Lightning
+addresses. `400` under $0.10 or over 1 BTC, `404` for any other coin, `503` when one can't
+be made right now.
+
+```jsonc
+{ "invoice": "lnbc1m1…", "amount": "100000", "expiresInSeconds": 86400 }
+```
+
+It can be paid once, with exactly `amount`, and is then credited like any deposit.
+
 ## `POST /wallet/withdraw/estimate`
 
 Body: `{ "symbol": "BC3", "toAddress": "...", "amount": "500000000", "memo": null }`

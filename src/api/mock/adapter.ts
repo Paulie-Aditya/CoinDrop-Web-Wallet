@@ -264,6 +264,13 @@ export const mockAdapter: AxiosAdapter = async (config) => {
     );
   }
 
+  if (path === "/wallet/deposit/LNBTC/invoice" && method === "post") {
+    if (!mockSession.isActive()) fail(401, "Not signed in", config);
+    const { amount } = JSON.parse(String(config.data)) as { amount: string };
+    if (Number(amount) < 200) fail(400, "The smallest deposit is $0.10.", config);
+    return ok({ invoice: `lnbc${amount}0n1${"q9x8gf2tvd".repeat(28)}`, amount, expiresInSeconds: 86400 }, config);
+  }
+
   if (path === "/wallet/currencies" && method === "get") {
     if (!mockSession.isActive()) fail(401, "Not signed in", config);
     return ok({ currencies: MOCK_CURRENCIES }, config);

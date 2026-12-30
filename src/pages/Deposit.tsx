@@ -12,6 +12,7 @@ import { CoinField } from "../features/wallet/CoinField";
 import type { PickerCoin } from "../features/wallet/CoinPicker";
 import { chainIconsFor } from "../features/wallet/swapLabels";
 import { useDepositAddress } from "../features/wallet/useDeposit";
+import { LightningInvoice } from "../features/wallet/LightningInvoice";
 import { LIGHTNING } from "../features/wallet/lightning";
 import styles from "./WalletActions.module.css";
 
@@ -171,6 +172,7 @@ export function Deposit() {
                       <span className={`${styles.address} mono`}>{deposit.data.lnurl}</span>
                       <CopyButton value={deposit.data.lnurl} />
                     </div>
+                    <LightningInvoice />
                   </>
                 )}
 

@@ -129,6 +129,14 @@ export interface DepositAddress {
   lnurl?: string | null;
 }
 
+export interface DepositInvoice {
+  /** a Lightning payment request, good for one payment of exactly `amount` */
+  invoice: string;
+  /** satoshis */
+  amount: string;
+  expiresInSeconds: number;
+}
+
 export interface WithdrawEstimateInput {
   symbol: string;
   toAddress: string;

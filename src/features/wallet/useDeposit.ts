@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { fetchDepositAddress } from "../../api/wallet";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { createDepositInvoice, fetchDepositAddress } from "../../api/wallet";
 
 export function useDepositAddress(symbol: string | null) {
   return useQuery({
@@ -9,4 +9,9 @@ export function useDepositAddress(symbol: string | null) {
     retry: false,
     staleTime: 5 * 60_000,
   });
+}
+
+/** An invoice for an exact amount. Making one again gives a new one, so nothing is kept. */
+export function useDepositInvoice(symbol: string) {
+  return useMutation({ mutationFn: (amount: string) => createDepositInvoice(symbol, amount) });
 }
