@@ -15,7 +15,7 @@ export interface SessionUser {
   id: string;
   username: string;
   /** the CoinDrop username others can send to instead of `publicId`, e.g.
-   *  "paulie0069"; null until they pick one (see `/wallet/username`) */
+   *  "nova"; null until they pick one (see `/wallet/username`) */
   handle: string | null;
   avatarUrl: string | null;
   platform: AuthPlatform;

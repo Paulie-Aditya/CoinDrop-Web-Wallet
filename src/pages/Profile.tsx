@@ -85,7 +85,7 @@ function UsernameForm({ isChange, onDone }: { isChange: boolean; onDone: () => v
             setTyped(e.target.value);
             save.reset();
           }}
-          placeholder="e.g. paulie0069"
+          placeholder="e.g. yourname"
           maxLength={21}
           autoCapitalize="off"
           autoCorrect="off"

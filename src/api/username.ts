@@ -6,7 +6,7 @@ import type { UsernameAvailability, UsernameStatus } from "./types";
  *  while typing; the backend decides. */
 export const USERNAME_PATTERN = /^[a-z][a-z0-9_]{2,19}$/;
 
-/** "@Paulie0069 " → "paulie0069", the way the backend stores it */
+/** "@Nova " → "nova", the way the backend stores it */
 export function normalizeUsername(raw: string): string {
   return raw.trim().replace(/^@/, "").toLowerCase();
 }
