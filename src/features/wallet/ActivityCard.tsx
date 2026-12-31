@@ -58,7 +58,8 @@ export function ActivityCard() {
   // the range or it has been passed. Rows come newest first.
   const pastRange = loaded.length > 0 && timeOf(loaded[loaded.length - 1]) < fromMs;
   const hasMore = query.hasNextPage && !pastRange;
-  const searching = hasDateFilter && rows.length < SCREENFUL && hasMore && !query.isError;
+  const old = query.isPlaceholderData; // rows of the filter before this one
+  const searching = !old && hasDateFilter && rows.length < SCREENFUL && hasMore && !query.isError;
   const { fetchNextPage, isFetchingNextPage } = query;
   useEffect(() => {
     if (searching && !isFetchingNextPage) void fetchNextPage();
@@ -178,8 +179,8 @@ export function ActivityCard() {
         </div>
       </header>
 
-      <div className={styles.body}>
-        {query.isPending || (searching && rows.length === 0) ? (
+      <div className={styles.body} data-old={old || undefined} aria-busy={old}>
+        {query.isPending || ((searching || old) && rows.length === 0) ? (
           <SkeletonRows count={6} />
         ) : query.isError && rows.length === 0 ? (
           <StateBlock tone="error" title="Couldn't load activity" onRetry={() => void query.refetch()}>
@@ -194,7 +195,7 @@ export function ActivityCard() {
             <TransactionRows rows={rows} />
             {hasMore ? (
               <div className={styles.more}>
-                <Button size="sm" onClick={() => void fetchNextPage()} disabled={isFetchingNextPage}>
+                <Button size="sm" onClick={() => void fetchNextPage()} disabled={isFetchingNextPage || old}>
                   {isFetchingNextPage ? "Loading…" : "Load more"}
                 </Button>
               </div>

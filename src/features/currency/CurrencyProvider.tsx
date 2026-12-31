@@ -1,10 +1,12 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchRates } from "../../api/rates";
+import type { RatesResponse } from "../../api/types";
 import { formatMoney, formatUsd } from "../../lib/format";
 import { CurrencyContext } from "./CurrencyContext";
 
 const STORAGE_KEY = "coindrop.currency";
+const RATES_KEY = "coindrop.rates.last";
 
 function loadStoredCode(): string {
   try {
@@ -22,6 +24,23 @@ function storeCode(code: string): void {
   }
 }
 
+function loadRates(): RatesResponse | undefined {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RATES_KEY) ?? "null") as RatesResponse | null;
+    return saved?.rates ? saved : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function storeRates(rates: RatesResponse): void {
+  try {
+    localStorage.setItem(RATES_KEY, JSON.stringify(rates));
+  } catch {
+    /* storage full or disabled */
+  }
+}
+
 export function CurrencyProvider({ children }: { children: ReactNode }) {
   const [code, setCodeState] = useState(loadStoredCode);
 
@@ -29,7 +48,13 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   // need to key by the selected code since we just fetch the whole table.
   const { data } = useQuery({
     queryKey: ["rates"],
-    queryFn: () => fetchRates(),
+    queryFn: async () => {
+      const fresh = await fetchRates();
+      storeRates(fresh);
+      return fresh;
+    },
+    initialData: loadRates,
+    initialDataUpdatedAt: 0, // shown at once, and asked for again
     staleTime: 5 * 60_000,
     refetchInterval: 5 * 60_000,
   });

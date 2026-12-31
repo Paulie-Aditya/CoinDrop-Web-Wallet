@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import { checkUsername, fetchUsername, saveUsername, USERNAME_PATTERN } from "../../api/username";
 import type { UsernameStatus } from "../../api/types";
 import { queryClient, sessionKey } from "../../lib/queryClient";
@@ -7,9 +7,9 @@ import { suggestUsernames } from "./suggestUsername";
 
 const usernameKey = ["wallet", "username"] as const;
 
-export function useUsername() {
-  return useQuery({ queryKey: usernameKey, queryFn: fetchUsername });
-}
+export const usernameQuery = queryOptions({ queryKey: usernameKey, queryFn: fetchUsername });
+
+export const useUsername = () => useQuery(usernameQuery);
 
 /** Availability of an already-normalized name; only asks once it's well formed. */
 export function useUsernameAvailability(name: string) {

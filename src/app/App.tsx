@@ -1,24 +1,15 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { RequireAuth } from "./RequireAuth";
-import { Landing } from "../pages/Landing";
-import { Login } from "../pages/Login";
-import { AuthCallback } from "../pages/AuthCallback";
-import { Wallet } from "../pages/Wallet";
-import { Profile } from "../pages/Profile";
-import { Send } from "../pages/Send";
-import { BulkSend } from "../pages/BulkSend";
-import { Deposit } from "../pages/Deposit";
-import { Withdraw } from "../pages/Withdraw";
-import { WithdrawStatus } from "../pages/WithdrawStatus";
-import { Swap } from "../pages/Swap";
-import { History } from "../pages/History";
-import { Overlay } from "../pages/Overlay";
-import { TipPage } from "../pages/TipPage";
-import { NotFound } from "../pages/NotFound";
+import {
+  AuthCallback, BulkSend, Deposit, History, Landing, Login, NotFound, Overlay, Profile, Send, Swap, TipPage, Wallet, Withdraw,
+  WithdrawStatus,
+} from "./pages";
+import { PageBoundary } from "./PageBoundary";
 
-export function App() {
+function Pages() {
+  const { pathname } = useLocation();
   return (
-    <BrowserRouter>
+    <PageBoundary path={pathname}>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
@@ -107,6 +98,14 @@ export function App() {
         <Route path="/dashboard" element={<Navigate to="/wallet" replace />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+    </PageBoundary>
+  );
+}
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <Pages />
     </BrowserRouter>
   );
 }

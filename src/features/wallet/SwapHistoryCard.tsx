@@ -4,6 +4,7 @@ import { Button } from "../../components/Button";
 import { absoluteTime, formatUnits, relativeTime } from "../../lib/format";
 import { toApiError } from "../../api/http";
 import type { Swap, SwapStatusValue } from "../../api/types";
+import { SkeletonRows } from "./SkeletonRows";
 import { useSwapStatus, useSwaps } from "./useSwap";
 import { PROGRESS_COPY, STATUS_LABEL, routeLabel } from "./swapLabels";
 import styles from "./cards.module.css";
@@ -70,7 +71,7 @@ export function SwapHistoryCard() {
         <p className="eyebrow">Swaps</p>
       </header>
       <div className={styles.body}>
-        {query.isPending ? null : query.isError ? (
+        {query.isPending ? <SkeletonRows count={4} /> : query.isError ? (
           <StateBlock tone="error" title="Couldn't load your swaps" onRetry={() => void query.refetch()}>
             {toApiError(query.error).message}
           </StateBlock>

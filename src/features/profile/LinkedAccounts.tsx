@@ -34,7 +34,17 @@ export function LinkedAccounts() {
         <p className={page.hint}>One balance, whichever one you use.</p>
       </div>
       {links.isPending ? (
-        <CoinLoader label="Loading" />
+        <ul className={styles.list} role="status" aria-label="Loading your linked accounts">
+          {PLATFORMS.map((p) => (
+            <li key={p.id} className={styles.item}>
+              <BrandIcon name={p.id} size={20} />
+              <div className={styles.name}>
+                <p>{p.label}</p>
+                <div className="skeleton" style={{ width: 84, height: 11, marginTop: 6 }} />
+              </div>
+            </li>
+          ))}
+        </ul>
       ) : !links.data ? (
         <p className={page.error}>{toApiError(links.error).message}</p>
       ) : (

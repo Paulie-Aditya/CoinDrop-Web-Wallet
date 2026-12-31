@@ -22,7 +22,7 @@ function sortByValue(a: Balance, b: Balance) {
 const SEARCH_THRESHOLD = 8;
 
 export function BalancesCard() {
-  const { data, isPending, isError, error, refetch, isFetching } = useBalances();
+  const { data, dataUpdatedAt, isPending, isError, error, refetch, isFetching } = useBalances();
   const { money } = useCurrency();
   const { hidden, save, hideSmall, setHideSmall } = useHiddenCoins();
   const [picking, setPicking] = useState(false);
@@ -61,7 +61,10 @@ export function BalancesCard() {
     <section className={styles.card} data-coachmark="balances">
       <header className={`${styles.head} ${styles.hero}`}>
         <div>
-          <p className="eyebrow">Total balance</p>
+          <p className="eyebrow">
+            Total balance
+            {data && dataUpdatedAt === 0 && isFetching && <span className={styles.updating}>Updating…</span>}
+          </p>
           {isPending ? (
             <span className="skeleton" style={{ display: "block", width: 180, height: 38, marginTop: 6 }} />
           ) : (

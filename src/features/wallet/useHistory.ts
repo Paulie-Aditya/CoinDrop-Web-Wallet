@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { fetchDepositHistory, fetchWithdrawHistory } from "../../api/wallet";
 
 export function useDepositHistory(currency: string | null) {
@@ -7,6 +7,7 @@ export function useDepositHistory(currency: string | null) {
     queryFn: ({ pageParam }) => fetchDepositHistory({ currency, cursor: pageParam }),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -16,5 +17,6 @@ export function useWithdrawHistory(currency: string | null) {
     queryFn: ({ pageParam }) => fetchWithdrawHistory({ currency, cursor: pageParam }),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor,
+    placeholderData: keepPreviousData,
   });
 }
