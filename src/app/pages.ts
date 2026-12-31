@@ -7,6 +7,14 @@ export { Wallet } from "../pages/Wallet";
 
 const RELOADED = "coindrop.reloadedAt";
 
+/** Loads the site again, with fresh copies of the page files this one asked for: Safari
+ *  remembers a file that failed, and wouldn't ask for it again even after a reload. */
+export async function startOver(): Promise<void> {
+  const files = document.querySelectorAll<HTMLLinkElement>('link[rel$="preload"][href*="/assets/"]');
+  await Promise.allSettled([...files].map((file) => fetch(file.href, { cache: "reload", signal: AbortSignal.timeout(8000) })));
+  window.location.reload();
+}
+
 /** A page's file can be gone: a new version was published while this tab was open. Loading
  *  the site again gets the new one. At most once a minute, so a real failure still shows. */
 async function orReload<T>(load: () => Promise<T>): Promise<T> {
@@ -21,7 +29,7 @@ async function orReload<T>(load: () => Promise<T>): Promise<T> {
       /* storage blocked: can't tell, so show the error */
     }
     if (!navigator.onLine || Date.now() - last < 60_000) throw err;
-    window.location.reload();
+    void startOver();
     return new Promise(() => {});
   }
 }
