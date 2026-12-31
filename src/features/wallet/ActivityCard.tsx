@@ -138,6 +138,7 @@ export function ActivityCard() {
               max={dateTo || undefined}
               onChange={(e) => setDateFrom(e.target.value)}
               aria-label="From date"
+              data-empty={dateFrom ? undefined : "From"}
             />
             <span className={styles.rowMeta}>to</span>
             <input
@@ -147,6 +148,7 @@ export function ActivityCard() {
               min={dateFrom || undefined}
               onChange={(e) => setDateTo(e.target.value)}
               aria-label="To date"
+              data-empty={dateTo ? undefined : "To"}
             />
             {hasDateFilter && (
               <button
