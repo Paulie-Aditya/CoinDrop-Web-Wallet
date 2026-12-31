@@ -11,11 +11,12 @@ interface AmountFieldProps {
   id: string;
   coin: Balance | undefined;
   amount: Amount;
+  note?: string;
 }
 
 /** How much to send or withdraw, in the coin or in money: Max, what it comes to in the
  *  other one, and a warning before submitting too much. */
-export function AmountField({ id, coin, amount }: AmountFieldProps) {
+export function AmountField({ id, coin, amount, note }: AmountFieldProps) {
   const { money } = useCurrency();
   const { text, units, tooMuch, unit } = amount;
 
@@ -81,6 +82,7 @@ export function AmountField({ id, coin, amount }: AmountFieldProps) {
           {tooMuch ? `That's more than you have. ${holding}.` : holding}
         </span>
       )}
+      {note && <span className={styles.hint}>{note}</span>}
     </div>
   );
 }

@@ -19,6 +19,7 @@ import { invoiceSats, isFreeTransfer, isInvoice, LIGHTNING, shortAddress } from 
 import { findSaved, onNetwork } from "../features/wallet/savedAddresses";
 import { SavedAddressSheet } from "../features/wallet/SavedAddressSheet";
 import { useSavedAddresses } from "../features/wallet/useSavedAddresses";
+import { feesTakenOut } from "../features/wallet/withdrawFees";
 import type { WithdrawEstimate, WithdrawEstimateInput } from "../api/types";
 import styles from "./WalletActions.module.css";
 
@@ -191,7 +192,7 @@ export function Withdraw() {
           </div>
 
           {asked === null || !selected ? (
-            <AmountField id="wd-amount" coin={selected} amount={amount} />
+            <AmountField id="wd-amount" coin={selected} amount={amount} note="Fees go on top. Max sends everything, with the fees taken out of it." />
           ) : (
             <div className={styles.field}>
               <span className={styles.label}>Amount</span>
@@ -241,59 +242,32 @@ export function Withdraw() {
           <p className="eyebrow">Confirm withdrawal</p>
 
           <div className={styles.breakdown}>
-            <div className={styles.breakdownRow}>
-              <span className={styles.breakdownLabel}>Amount</span>
-              <span className={styles.breakdownAmount}>
-                <span className="mono">
-                  {formatUnits(estimate.amount, estimate.decimals)} {estimate.currency}
+            {[
+              { label: "They'll receive", units: estimate.sendAmount, usd: estimate.sendAmountUsd },
+              { label: "Platform fee", units: estimate.platformFee, usd: estimate.platformFeeUsd },
+              { label: "Network fee", units: estimate.gasFee, usd: estimate.gasFeeUsd },
+              { label: "Total from your balance", units: estimate.amount, usd: estimate.amountUsd, total: true },
+            ].map((row) => (
+              <div key={row.label} className={styles.breakdownRow} data-emphasis={row.total}>
+                <span className={styles.breakdownLabel}>{row.label}</span>
+                <span className={styles.breakdownAmount}>
+                  <span className="mono">
+                    {formatUnits(row.units, estimate.decimals)} {estimate.currency}
+                  </span>
+                  <span className={`${styles.breakdownUsd} mono`}>{money(row.usd)}</span>
                 </span>
-                <span className={`${styles.breakdownUsd} mono`}>
-                  {money(estimate.amountUsd)}
-                </span>
-              </span>
-            </div>
-            <div className={styles.breakdownRow}>
-              <span className={styles.breakdownLabel}>Platform fee</span>
-              <span className={styles.breakdownAmount}>
-                <span className="mono">
-                  −{formatUnits(estimate.platformFee, estimate.decimals)} {estimate.currency}
-                </span>
-                <span className={`${styles.breakdownUsd} mono`}>
-                  {money(estimate.platformFeeUsd)}
-                </span>
-              </span>
-            </div>
-            <div className={styles.breakdownRow}>
-              <span className={styles.breakdownLabel}>Network fee</span>
-              <span className={styles.breakdownAmount}>
-                <span className="mono">
-                  −{formatUnits(estimate.gasFee, estimate.decimals)} {estimate.currency}
-                </span>
-                <span className={`${styles.breakdownUsd} mono`}>
-                  {money(estimate.gasFeeUsd)}
-                </span>
-              </span>
-            </div>
-            {estimate.chainName === "Solana" &&
-              Number(estimate.gasFeeUsd) > SOLANA_NEW_ACCOUNT_GAS_THRESHOLD_USD && (
-                <span className={styles.hint}>
-                  This address needs a new token account — a one-time ~$0.40 network fee
-                  applies.
-                </span>
-              )}
-            <div className={styles.breakdownRow} data-emphasis="true">
-              <span className={styles.breakdownLabel}>You'll receive</span>
-              <span className={styles.breakdownAmount}>
-                <span className="mono">
-                  {formatUnits(estimate.sendAmount, estimate.decimals)} {estimate.currency}
-                </span>
-                <span className={`${styles.breakdownUsd} mono`}>
-                  {money(estimate.sendAmountUsd)}
-                </span>
-              </span>
-            </div>
+              </div>
+            ))}
           </div>
 
+          {feesTakenOut(estimate, estimateMutation.variables?.amount) && (
+            <p className={styles.hint}>You're withdrawing everything, so the fees are taken out of the amount.</p>
+          )}
+          {estimate.chainName === "Solana" && Number(estimate.gasFeeUsd) > SOLANA_NEW_ACCOUNT_GAS_THRESHOLD_USD && (
+            <p className={styles.hint}>
+              This address needs a new token account — a one-time ~$0.40 network fee applies.
+            </p>
+          )}
           {isFreeTransfer(estimate) && (
             <p className={styles.hint}>This is a CoinDrop address, so it arrives at once and is free.</p>
           )}

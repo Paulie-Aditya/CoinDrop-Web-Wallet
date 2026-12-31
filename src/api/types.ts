@@ -140,8 +140,9 @@ export interface DepositInvoice {
 export interface WithdrawEstimateInput {
   symbol: string;
   toAddress: string;
-  /** smallest-unit integer string, same convention as balances/transactions —
-   *  convert the user's typed decimal amount with `parseUnits` first. Ignored for a
+  /** what should arrive: a smallest-unit integer string, same convention as balances/transactions —
+   *  convert the user's typed decimal amount with `parseUnits` first. Fees go on top, except
+   *  that asking for the whole balance has them taken out. Ignored for a
    *  Lightning invoice that names its own. */
   amount: string;
   memo?: string;
@@ -157,7 +158,8 @@ export interface WithdrawEstimate {
   toAddress: string;
   memo: string | null;
   /** all four amounts are smallest-unit integer strings — format with
-   *  `decimals` above before displaying */
+   *  `decimals` above before displaying. `amount` is what leaves the balance:
+   *  `sendAmount` and both fees */
   amount: string;
   sendAmount: string;
   platformFee: string;
