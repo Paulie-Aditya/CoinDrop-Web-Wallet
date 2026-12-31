@@ -29,7 +29,7 @@
   height: 7px;
   translate: -50% 0;
   border-radius: 50%;
-  background: rgba(3, 10, 32, 0.55);
+  background: rgb(var(--shade-deep-rgb) / 0.55);
   filter: blur(2px);
   animation: coin-shadow 1.15s cubic-bezier(0.5, 0, 0.75, 0) infinite;
 }

@@ -44,7 +44,7 @@
     var(--panel);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 24px 60px -24px rgba(8, 15, 51, 0.85);
+    0 24px 60px -24px rgb(var(--shade-rgb) / 0.85);
   backdrop-filter: blur(24px) saturate(150%);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
 }
@@ -73,9 +73,9 @@
 
 .panel {
   padding: 0.75rem 0.9rem 0.55rem;
-  border: 1px solid rgba(20, 71, 230, 0.35);
+  border: 1px solid rgb(var(--line-rgb) / 0.35);
   border-radius: 1rem;
-  background: rgba(22, 36, 86, 0.72);
+  background: rgb(var(--deep-rgb) / 0.72);
   transition: border-color 120ms ease;
 }
 .panel:focus-within {
@@ -205,7 +205,7 @@
   padding: 0.3rem 0.65rem 0.3rem 0.35rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(25, 60, 184, 0.55);
+  background: rgb(var(--raised-rgb) / 0.55);
   color: var(--ink);
   font: inherit;
   cursor: pointer;
@@ -264,7 +264,7 @@
 
 /* fold-out price row */
 .details {
-  border: 1px solid rgba(20, 71, 230, 0.35);
+  border: 1px solid rgb(var(--line-rgb) / 0.35);
   border-radius: 0.8rem;
   font-size: 0.82rem;
 }
@@ -363,7 +363,7 @@
 /* Waiting on the user (an amount, a smaller amount): quiet blue, not dimmed gold. */
 .action:disabled:not([aria-busy="true"]) {
   border-color: var(--line);
-  background: rgba(25, 60, 184, 0.55);
+  background: rgb(var(--raised-rgb) / 0.55);
   color: var(--ink-200);
   opacity: 1;
 }
@@ -476,7 +476,7 @@
   display: flex;
   gap: 0.75rem;
   padding-bottom: 1.05rem;
-  color: rgba(190, 219, 255, 0.5);
+  color: rgb(var(--tint-rgb) / 0.5);
 }
 .step:last-child {
   padding-bottom: 0;
@@ -489,7 +489,7 @@
   bottom: 0.2rem;
   width: 2px;
   border-radius: 1px;
-  background: rgba(144, 197, 255, 0.22);
+  background: rgb(var(--tint-2-rgb) / 0.22);
 }
 .step[data-state="done"]::after {
   background: var(--gold);
@@ -549,9 +549,9 @@
   gap: 0.35rem;
   margin: 1.3rem 0 0;
   padding: 0.8rem 0.9rem;
-  border: 1px solid rgba(20, 71, 230, 0.35);
+  border: 1px solid rgb(var(--line-rgb) / 0.35);
   border-radius: 0.8rem;
-  background: rgba(22, 36, 86, 0.6);
+  background: rgb(var(--deep-rgb) / 0.6);
   font-size: 0.82rem;
 }
 .statusFacts div {

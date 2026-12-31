@@ -11,6 +11,7 @@ import { toApiError } from "../api/http";
 import { normalizeUsername, USERNAME_PATTERN } from "../api/username";
 import { useSession } from "../features/auth/useSession";
 import { LinkedAccounts } from "../features/profile/LinkedAccounts";
+import { ThemePicker } from "../features/theme/ThemePicker";
 import {
   useSaveUsername,
   useSuggestedUsername,
@@ -199,6 +200,8 @@ export function Profile() {
       </section>
 
       {user && <LinkedAccounts />}
+
+      <ThemePicker />
 
       <section className={styles.actions} style={{ marginTop: "1.25rem" }}>
         <Link to="/overlay" className="btn btn--outline">

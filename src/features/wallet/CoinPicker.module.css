@@ -15,7 +15,7 @@
   color: var(--ink);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 30px 70px -20px rgba(8, 15, 51, 0.9);
+    0 30px 70px -20px rgb(var(--shade-rgb) / 0.9);
   animation: rise 200ms ease-out both;
 }
 .dialog:focus,
@@ -23,7 +23,7 @@
   outline: none;
 }
 .dialog::backdrop {
-  background: rgba(8, 15, 51, 0.62);
+  background: rgb(var(--shade-rgb) / 0.62);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
@@ -61,7 +61,7 @@
   padding: 0;
   border: 0;
   border-radius: 0.65rem;
-  background: rgba(25, 60, 184, 0.45);
+  background: rgb(var(--raised-rgb) / 0.45);
   color: var(--ink-200);
   cursor: pointer;
 }
@@ -76,7 +76,7 @@
   padding: 0.65rem 0.85rem;
   border: 1px solid var(--line);
   border-radius: 0.8rem;
-  background: rgba(8, 15, 51, 0.45);
+  background: rgb(var(--shade-rgb) / 0.45);
   color: var(--ink);
   font: inherit;
   font-size: 0.92rem;
@@ -152,9 +152,9 @@
   gap: 0.75rem;
   width: 100%;
   padding: 0.6rem 0.75rem;
-  border: 1px solid rgba(20, 71, 230, 0.3);
+  border: 1px solid rgb(var(--line-rgb) / 0.3);
   border-radius: 0.9rem;
-  background: rgba(25, 60, 184, 0.14);
+  background: rgb(var(--raised-rgb) / 0.14);
   color: var(--ink);
   font: inherit;
   text-align: left;
@@ -163,11 +163,11 @@
 }
 .option:hover {
   border-color: var(--line-strong);
-  background: rgba(25, 60, 184, 0.4);
+  background: rgb(var(--raised-rgb) / 0.4);
 }
 .option[aria-current] {
   border-color: rgba(250, 200, 0, 0.55);
-  background: rgba(25, 60, 184, 0.4);
+  background: rgb(var(--raised-rgb) / 0.4);
 }
 
 .optionText {
@@ -259,7 +259,7 @@
 }
 .field:hover {
   border-color: var(--line-strong);
-  background: rgba(22, 36, 86, 0.85);
+  background: rgb(var(--deep-rgb) / 0.85);
 }
 
 .fieldText {

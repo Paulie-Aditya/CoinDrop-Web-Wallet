@@ -15,7 +15,7 @@
   outline: none;
 }
 .sheet::backdrop {
-  background: rgba(8, 15, 51, 0.62);
+  background: rgb(var(--shade-rgb) / 0.62);
 }
 
 .body {
