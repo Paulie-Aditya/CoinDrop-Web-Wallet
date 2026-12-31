@@ -86,8 +86,9 @@ export function Swap() {
   const [swapId, setSwapId] = useState<number | null>(null);
 
   const swappable = assets.data?.assets ?? [];
-  const held = new Map((balances.data?.balances ?? []).map((b) => [b.symbol, b.amount]));
-  const holdings = swappable.filter((a) => /[1-9]/.test(held.get(a.symbol) ?? ""));
+  const held = new Map((balances.data?.balances ?? []).map((b) => [b.symbol, b]));
+  const heldUnits = (symbol: string) => held.get(symbol)?.amount ?? "0";
+  const holdings = swappable.filter((a) => /[1-9]/.test(heldUnits(a.symbol)));
   // Each chain's own coin, for the small chain badge on tokens.
   const chainIcons = chainIconsFor(swappable);
 
@@ -97,7 +98,7 @@ export function Swap() {
     targets.find((a) => a.symbol === toSymbol) ??
     targets.find((a) => a.chainName !== from?.chainName) ??
     targets[0];
-  const balance = from ? held.get(from.symbol) ?? "0" : "0";
+  const balance = from ? heldUnits(from.symbol) : "0";
 
   const amount = useAmount(balances.data?.balances.find((b) => b.symbol === from?.symbol));
   const { units, tooMuch, unit } = amount;
@@ -208,7 +209,8 @@ export function Swap() {
     chainId: a.chainId,
     isToken: a.isToken,
     decimals: a.decimals,
-    balance: /[1-9]/.test(held.get(a.symbol) ?? "") ? held.get(a.symbol) : undefined,
+    balance: /[1-9]/.test(heldUnits(a.symbol)) ? heldUnits(a.symbol) : undefined,
+    usdValue: held.get(a.symbol)?.usdValue,
   }));
 
   return (

@@ -159,6 +159,7 @@ export function Withdraw() {
                 isToken: b.isToken,
                 decimals: b.decimals,
                 balance: b.amount,
+                usdValue: b.usdValue,
               }))}
               value={activeSymbol}
               onChange={pickCoin}

@@ -11,6 +11,7 @@ import { toApiError } from "../api/http";
 import { normalizeUsername, USERNAME_PATTERN } from "../api/username";
 import { useSession } from "../features/auth/useSession";
 import { LinkedAccounts } from "../features/profile/LinkedAccounts";
+import { SmallBalancesSwitch } from "../features/wallet/SmallBalancesSwitch";
 import { ThemePicker } from "../features/theme/ThemePicker";
 import {
   useSaveUsername,
@@ -200,6 +201,10 @@ export function Profile() {
       </section>
 
       {user && <LinkedAccounts />}
+
+      <section className={`panel ${styles.card}`} style={{ marginTop: "1.25rem" }}>
+        <SmallBalancesSwitch detail="They leave your coin list, but still count towards your total." />
+      </section>
 
       <ThemePicker />
 

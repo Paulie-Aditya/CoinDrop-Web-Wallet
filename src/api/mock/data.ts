@@ -29,6 +29,8 @@ const COINS: Record<string, CoinDef> = {
   XRP: { currencyId: 7, symbol: "XRP", name: "XRP", decimals: 6, chainId: 100008, chainName: "XRP", isToken: false },
   TRX: { currencyId: 8, symbol: "TRX", name: "Tron", decimals: 6, chainId: 728126428, chainName: "Tron", isToken: false },
   WAXP: { currencyId: 9, symbol: "WAXP", name: "WAX", decimals: 8, chainId: 100009, chainName: "WAX", isToken: false },
+  USDT: { currencyId: 10, symbol: "USDT", name: "Tether", decimals: 6, chainId: 1, chainName: "Ethereum", isToken: true },
+  BNB: { currencyId: 11, symbol: "BNB", name: "BNB", decimals: 18, chainId: 56, chainName: "BNB Chain", isToken: false },
   LNBTC: { currencyId: 12, symbol: "LNBTC", name: "Bitcoin (Lightning)", decimals: 8, chainId: 100022, chainName: "Lightning", isToken: false },
 };
 
@@ -49,6 +51,8 @@ const BALANCES: Balance[] = [
   balance("LTC", "320000000", "262.40"),
   balance("WAXP", "150000000000", "67.50"),
   balance("LNBTC", "100000", "64.00"),
+  balance("USDT", "470000", "0.47"),
+  balance("BNB", "200000000000000", "0.12"),
 ];
 
 /** GET /wallet/currencies: every coin, held or not. */
@@ -56,12 +60,10 @@ export const MOCK_CURRENCIES: Currency[] = [
   ...Object.values(COINS).map(({ currencyId, symbol, decimals, chainId, chainName, isToken }) => ({
     currencyId, symbol, decimals, chainId, chainName, isToken, depositable: true,
   })),
-  { currencyId: 10, symbol: "USDT", decimals: 6, chainId: 1, chainName: "Ethereum", isToken: true, depositable: true },
-  { currencyId: 11, symbol: "BNB", decimals: 18, chainId: 56, chainName: "BNB Chain", isToken: false, depositable: true },
 ];
 
 export const MOCK_BALANCES: BalancesResponse = {
-  totalUsd: "8161.60",
+  totalUsd: "8226.19",
   balances: BALANCES,
 };
 

@@ -7,7 +7,10 @@ import { toApiError } from "../../api/http";
 import { useCurrency } from "../currency/CurrencyContext";
 import type { Balance } from "../../api/types";
 import { CoinSheet } from "./CoinSheet";
+import { useHiddenCoins } from "./hiddenCoins";
 import { SkeletonRows } from "./SkeletonRows";
+import { isSmall, listedCoins } from "./smallBalances";
+import { SmallBalancesSwitch } from "./SmallBalancesSwitch";
 import { useBalances } from "./useBalances";
 import { WalletActions } from "./WalletActions";
 import styles from "./cards.module.css";
@@ -16,39 +19,12 @@ function sortByValue(a: Balance, b: Balance) {
   return Number(b.usdValue ?? 0) - Number(a.usdValue ?? 0);
 }
 
-// the coins someone un-ticked, not the ones they ticked — so a coin they
-// receive later shows up without having to go and select it
-const HIDDEN_KEY = "coindrop.balances.hidden.v1";
 const SEARCH_THRESHOLD = 8;
-
-function readHidden(): string[] {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter((s): s is string => typeof s === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-function useHiddenCoins() {
-  const [hidden, setHidden] = useState<string[]>(readHidden);
-
-  function save(next: string[]) {
-    setHidden(next);
-    try {
-      localStorage.setItem(HIDDEN_KEY, JSON.stringify(next));
-    } catch {
-      /* storage blocked — the choice just won't survive a reload */
-    }
-  }
-
-  return { hidden: new Set(hidden), save };
-}
 
 export function BalancesCard() {
   const { data, isPending, isError, error, refetch, isFetching } = useBalances();
   const { money } = useCurrency();
-  const { hidden, save } = useHiddenCoins();
+  const { hidden, save, hideSmall, setHideSmall } = useHiddenCoins();
   const [picking, setPicking] = useState(false);
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<string | null>(null);
@@ -58,7 +34,7 @@ export function BalancesCard() {
     .slice()
     .sort(sortByValue);
   const openCoin = balances.find((b) => b.symbol === open);
-  const shown = balances.filter((b) => !hidden.has(b.symbol));
+  const shown = listedCoins(balances, hidden, hideSmall);
   const hiddenCount = balances.length - shown.length;
 
   const query = search.trim().toLowerCase();
@@ -69,17 +45,15 @@ export function BalancesCard() {
     : balances;
 
   function toggle(symbol: string) {
-    const next = new Set(hidden);
-    if (next.has(symbol)) next.delete(symbol);
-    else next.add(symbol);
-    save([...next]);
+    save(hidden.includes(symbol) ? hidden.filter((s) => s !== symbol) : [...hidden, symbol]);
   }
 
   // only touches the coins you hold, so hiding "all" doesn't also pre-hide
   // coins you might receive later
   function setAll(visible: boolean) {
     const held = new Set(balances.map((b) => b.symbol));
-    const others = [...hidden].filter((s) => !held.has(s));
+    const others = hidden.filter((s) => !held.has(s));
+    if (visible) setHideSmall(false);
     save(visible ? others : [...others, ...held]);
   }
 
@@ -142,6 +116,7 @@ export function BalancesCard() {
               </button>
             </div>
           </div>
+          <SmallBalancesSwitch />
           {balances.length > SEARCH_THRESHOLD && (
             <input
               type="search"
@@ -155,10 +130,11 @@ export function BalancesCard() {
           <ul className={styles.pickerList}>
             {pickable.map((b) => (
               <li key={b.currencyId}>
-                <label className={styles.pickerItem}>
+                <label className={styles.pickerItem} data-off={hideSmall && isSmall(b) ? "" : undefined}>
                   <input
                     type="checkbox"
-                    checked={!hidden.has(b.symbol)}
+                    checked={!hidden.includes(b.symbol) && !(hideSmall && isSmall(b))}
+                    disabled={hideSmall && isSmall(b)}
                     onChange={() => toggle(b.symbol)}
                   />
                   <CoinChip symbol={b.symbol} size={24} />
