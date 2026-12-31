@@ -292,6 +292,19 @@
   color-scheme: dark;
 }
 
+/* iPhones show nothing at all in an empty date box */
+@supports (-webkit-touch-callout: none) {
+  .dateInput {
+    min-width: 5.5rem;
+  }
+  .dateInput[data-empty]::before {
+    content: attr(data-empty);
+    color: var(--ink-300);
+  }
+  .dateRange:has([data-empty]) > span {
+    display: none; /* "From to To" */
+  }
+}
 .dateClear {
   display: inline-flex;
   align-items: center;
