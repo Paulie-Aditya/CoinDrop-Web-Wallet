@@ -14,6 +14,15 @@
       content="The web wallet for CoinDrop. See every coin you hold, deposit or withdraw, and track every tip and drop as it happens."
     />
     <meta name="theme-color" content="#1c398e" />
+    <script>
+      // Before anything is drawn, so a dark page never flashes blue. See src/features/theme/theme.ts.
+      try {
+        if (localStorage.getItem("coindrop.theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          document.querySelector('meta[name="theme-color"]').content = "#090c16";
+        }
+      } catch {}
+    </script>
     <title>CoinDrop Wallet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

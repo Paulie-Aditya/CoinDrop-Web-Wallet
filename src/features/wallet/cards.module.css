@@ -3,6 +3,7 @@
   background: linear-gradient(var(--panel), var(--panel)), var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
+  box-shadow: var(--card-shadow);
   overflow: hidden;
 }
 
@@ -13,6 +14,9 @@
   gap: 1rem;
   padding: 1.15rem 1.25rem;
   border-bottom: 1px solid var(--line);
+}
+.hero {
+  background: var(--hero);
 }
 
 .total {

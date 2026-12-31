@@ -12,7 +12,7 @@
 .highlight {
   position: fixed;
   border-radius: var(--r);
-  box-shadow: 0 0 0 9999px rgba(3, 10, 32, 0.72);
+  box-shadow: 0 0 0 9999px rgb(var(--shade-deep-rgb) / 0.72);
   pointer-events: none;
   transition: top 0.2s ease, left 0.2s ease, width 0.2s ease, height 0.2s ease;
 }
