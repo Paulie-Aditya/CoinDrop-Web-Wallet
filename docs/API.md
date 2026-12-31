@@ -28,8 +28,8 @@ balances/transactions — keep the two in sync.
 {
   "user": {
     "id": "464445762986704918",
-    "username": "paulieadi",
-    "handle": "paulie0069",    // CoinDrop username others can send to; null until picked
+    "username": "nova",
+    "handle": "nova",    // CoinDrop username others can send to; null until picked
     "avatarUrl": "https://cdn.discordapp.com/avatars/.../....png",
     "platform": "discord",
     "publicId": 5              // the numeric CoinDrop ID other users send to — see /wallet/send/estimate
@@ -227,15 +227,15 @@ username (see `GET /auth/me` for where a user finds their own). No side
 effects, safe to retry.
 
 Body: `{ "toPublicId": 5, "symbol": "SOL", "amount": "1000000" }` or
-`{ "toHandle": "paulie0069", ... }` (case and a leading `@` ignored) — `amount` is
+`{ "toHandle": "nova", ... }` (case and a leading `@` ignored) — `amount` is
 a smallest-unit integer string, same convention as everywhere else.
 
 ```jsonc
 {
   "token": "<signed, single-use, expires in expiresInSeconds>",
   "toPublicId": "5",
-  "toUsername": "paulieadi",
-  "toHandle": "paulie0069",    // recipient's *current* username (null if none), even if an old one was typed
+  "toUsername": "nova",
+  "toHandle": "nova",    // recipient's *current* username (null if none), even if an old one was typed
   "toDiscordId": null,         // only when addressed by Discord id/username, never by publicId/handle
   "symbol": "SOL",
   "decimals": 9,
@@ -250,7 +250,7 @@ or platform fee. `toUsername`/`toHandle` are shown prominently before confirm
 — the only fat-finger check against a mistyped publicId. Error cases:
 `400 {"detail": "You can't send to yourself."}`,
 `404 {"detail": "Recipient not found."}`,
-`404 {"detail": "No CoinDrop account has the username paulie0069."}`,
+`404 {"detail": "No CoinDrop account has the username nova."}`,
 `400 {"detail": "Insufficient balance."}` — checked first, so without a
 balance no recipient can be looked up.
 
@@ -261,12 +261,12 @@ letters/numbers/`_`, starting with a letter, stored lowercase; reserved and
 CoinDrop-impersonating names refused; one change per 30 days; old names stay
 yours and keep routing to you.
 
-- `GET /wallet/username` → `{ "handle": "paulie0069" | null, "changeableAt": "<ISO>" | null, "rules": "..." }`
+- `GET /wallet/username` → `{ "handle": "nova" | null, "changeableAt": "<ISO>" | null, "rules": "..." }`
   (`changeableAt` null = can change now)
-- `GET /wallet/username/<name>/available` → `{ "available": true, "handle": "paulie0069" }`, or
+- `GET /wallet/username/<name>/available` → `{ "available": true, "handle": "nova" }`, or
   `{ "available": false, "detail": "That username is reserved. Try another one." }` (rate limited)
-- `POST /wallet/username` `{ "handle": "Paulie0069" }` → same shape as GET;
-  `400 {"detail": "paulie0069 is taken. Try another one."}` /
+- `POST /wallet/username` `{ "handle": "Nova" }` → same shape as GET;
+  `400 {"detail": "nova is taken. Try another one."}` /
   `400 {"detail": "You can change your username once every 30 days: again on 2027-01-22 (UTC)."}`
 
 ## `POST /wallet/send/confirm`

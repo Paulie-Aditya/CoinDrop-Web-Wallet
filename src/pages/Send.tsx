@@ -36,7 +36,7 @@ const RECIPIENT_KINDS: {
     id: "coindrop",
     label: "CoinDrop",
     field: "Recipient's CoinDrop username or ID",
-    placeholder: "e.g. paulie0069 or 5716",
+    placeholder: "e.g. theirname or 5716",
     hint: "The username or number shown on the recipient's CoinDrop profile.",
   },
   {
