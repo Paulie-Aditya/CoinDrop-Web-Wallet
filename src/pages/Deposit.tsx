@@ -4,7 +4,6 @@ import { QRCodeSVG } from "qrcode.react";
 import { PageShell } from "../components/PageShell";
 import { Icon } from "../components/Icon";
 import { CopyButton } from "../components/CopyButton";
-import { CoinLoader } from "../components/CoinLoader";
 import { StateBlock } from "../components/StateBlock";
 import { toApiError } from "../api/http";
 import { useBalances, useCurrencies } from "../features/wallet/useBalances";
@@ -15,6 +14,23 @@ import { useDepositAddress } from "../features/wallet/useDeposit";
 import { LightningInvoice } from "../features/wallet/LightningInvoice";
 import { LIGHTNING } from "../features/wallet/lightning";
 import styles from "./WalletActions.module.css";
+
+/** The same boxes as the real thing: the network warning, the QR code and the address. */
+function AddressSkeleton() {
+  return (
+    <div role="status" aria-label="Getting your address">
+      <div className="skeleton" style={{ height: 88, marginBottom: "1.1rem", borderRadius: "var(--r)" }} />
+      <div className="skeleton" style={{ width: 150, height: 12 }} />
+      <div className={styles.qr}>
+        <div className="skeleton" style={{ width: 176, height: 176, borderRadius: "var(--r)" }} />
+      </div>
+      <div className={styles.addressRow} style={{ minHeight: 58 }}>
+        <div className="skeleton" style={{ flex: 1, height: 14 }} />
+        <div className="skeleton" style={{ width: 72, height: 30 }} />
+      </div>
+    </div>
+  );
+}
 
 export function Deposit() {
   const balances = useBalances();
@@ -120,7 +136,7 @@ export function Deposit() {
         {activeSymbol ? (
           <div>
             {deposit.isPending ? (
-              <CoinLoader label="Getting your address" />
+              <AddressSkeleton />
             ) : deposit.isError ? (
               <StateBlock
                 tone="error"

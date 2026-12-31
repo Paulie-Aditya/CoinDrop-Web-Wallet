@@ -275,7 +275,7 @@ svg {
 .skeleton {
   position: relative;
   overflow: hidden;
-  background: var(--panel);
+  background: rgb(var(--tint-rgb) / 0.1);
   border-radius: var(--r-sm);
 }
 .skeleton::after {

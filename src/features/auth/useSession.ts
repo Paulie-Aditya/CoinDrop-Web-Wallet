@@ -22,7 +22,8 @@ export function useSession() {
     expired: !!query.data && unauthenticated,
     /** a real 401 vs. a network/server error we couldn't classify */
     unauthenticated,
-    error: query.error && !unauthenticated ? query.error : null,
+    /** couldn't find out, and there's no earlier answer to go by */
+    error: query.error && !unauthenticated && !query.data ? query.error : null,
     refetch: query.refetch,
   };
 }

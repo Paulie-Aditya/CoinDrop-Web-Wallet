@@ -123,7 +123,17 @@ function UsernameBlock() {
   const status = useUsername();
   const [editing, setEditing] = useState(false);
 
-  if (status.isPending) return <CoinLoader label="Loading" />;
+  if (status.isPending) {
+    return (
+      <div className={styles.addressBlock} role="status" aria-label="Loading your username">
+        <p className={styles.label}>Your username</p>
+        <div className={styles.addressRow} style={{ minHeight: 58 }}>
+          <div className="skeleton" style={{ width: "40%", height: 18 }} />
+        </div>
+        <div className="skeleton" style={{ width: 190, height: 12, marginTop: 8 }} />
+      </div>
+    );
+  }
   if (status.isError) {
     return <p className={styles.error}>{toApiError(status.error).message}</p>;
   }

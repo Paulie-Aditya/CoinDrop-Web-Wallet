@@ -1,18 +1,18 @@
-import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
+import { queryOptions, useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { confirmSwap, fetchSwap, fetchSwapAssets, fetchSwaps, quoteSwap } from "../../api/wallet";
 import { queryClient } from "../../lib/queryClient";
 import type { SwapQuoteInput } from "../../api/types";
 
 export const swapsKey = ["wallet", "swaps"] as const;
 
-export function useSwapAssets() {
-  return useQuery({
-    queryKey: ["wallet", "swap", "assets"],
-    queryFn: fetchSwapAssets,
-    // Which coins can be swapped changes rarely; the backend caches it for an hour.
-    staleTime: 30 * 60_000,
-  });
-}
+export const swapAssetsQuery = queryOptions({
+  queryKey: ["wallet", "swap", "assets"],
+  queryFn: fetchSwapAssets,
+  // Which coins can be swapped changes rarely; the backend caches it for an hour.
+  staleTime: 30 * 60_000,
+});
+
+export const useSwapAssets = () => useQuery(swapAssetsQuery);
 
 /** How often a shown quote is re-priced; well inside the backend's quote lifetime. */
 export const QUOTE_REFRESH_MS = 45_000;

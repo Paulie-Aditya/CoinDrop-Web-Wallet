@@ -44,8 +44,8 @@ export function WithdrawHistoryCard() {
         </div>
       </header>
 
-      <div className={styles.body}>
-        {query.isPending ? (
+      <div className={styles.body} data-old={query.isPlaceholderData || undefined} aria-busy={query.isPlaceholderData}>
+        {query.isPending || (query.isPlaceholderData && rows.length === 0) ? (
           <SkeletonRows count={4} />
         ) : query.isError ? (
           <StateBlock
@@ -72,7 +72,7 @@ export function WithdrawHistoryCard() {
                 <Button
                   size="sm"
                   onClick={() => void query.fetchNextPage()}
-                  disabled={query.isFetchingNextPage}
+                  disabled={query.isFetchingNextPage || query.isPlaceholderData}
                 >
                   {query.isFetchingNextPage ? "Loading…" : "Load more"}
                 </Button>

@@ -19,6 +19,12 @@
   background: var(--hero);
 }
 
+.updating {
+  margin-left: 0.6rem;
+  color: var(--ink-500);
+  letter-spacing: 0;
+  text-transform: none;
+}
 .total {
   margin-top: 0.35rem;
   font-family: var(--mono);
@@ -30,6 +36,12 @@
 
 .body {
   padding: 0.35rem 0.6rem 0.6rem;
+  transition: opacity 120ms ease;
+}
+/* the rows of the filter before this one, until the new ones are here */
+.body[data-old] {
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .headActions {
