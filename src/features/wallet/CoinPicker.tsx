@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CoinChip } from "../../components/CoinChip";
 import { Icon } from "../../components/Icon";
 import { formatUnits } from "../../lib/format";
+import { useCurrency } from "../currency/CurrencyContext";
 import { chainKey } from "./swapLabels";
 import { rankCoins } from "./coinSearch";
 import styles from "./CoinPicker.module.css";
@@ -15,6 +16,8 @@ export interface PickerCoin {
   decimals: number;
   /** smallest units; omitted when the user holds none */
   balance?: string;
+  /** what the balance is worth in USD; null or omitted when that isn't known */
+  usdValue?: string | null;
 }
 
 /** A coin's icon, with its chain's coin as a small badge when it's a token on that chain. */
@@ -44,6 +47,7 @@ interface CoinPickerProps {
 
 /** CrossFare's token picker, in CoinDrop's colours: search, chain chips, one row per coin. */
 export function CoinPicker({ title, coins, selected, chainIcons, onPick, onClose }: CoinPickerProps) {
+  const { money } = useCurrency();
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [chain, setChain] = useState<string | null>(null);
@@ -142,7 +146,10 @@ export function CoinPicker({ title, coins, selected, chainIcons, onPick, onClose
                     <small>{c.isToken ? `Token on ${c.chainName}` : c.chainName}</small>
                   </span>
                   {c.balance && (
-                    <span className={`${styles.balance} mono`}>{formatUnits(c.balance, c.decimals)}</span>
+                    <span className={`${styles.balance} mono`}>
+                      {formatUnits(c.balance, c.decimals)}
+                      {c.usdValue && <small>{money(c.usdValue)}</small>}
+                    </span>
                   )}
                   {c.symbol === selected && <Icon name="check" size={16} className={styles.check} />}
                 </button>

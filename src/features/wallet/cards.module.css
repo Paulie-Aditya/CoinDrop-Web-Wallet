@@ -99,6 +99,10 @@
 .pickerItem:hover {
   background: var(--panel);
 }
+.pickerItem[data-off] {
+  opacity: 0.5;
+  cursor: default;
+}
 .pickerItem input {
   accent-color: var(--gold);
   width: 16px;

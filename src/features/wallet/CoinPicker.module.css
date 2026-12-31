@@ -188,9 +188,16 @@
 }
 
 .balance {
+  display: grid;
   flex: none;
+  justify-items: end;
+  line-height: 1.35;
   color: var(--ink-200);
   font-size: 0.8rem;
+}
+.balance small {
+  color: var(--ink-300);
+  font-size: 0.75rem;
 }
 
 .check {

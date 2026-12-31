@@ -32,6 +32,7 @@ export function Deposit() {
           isToken: c.isToken,
           decimals: c.decimals,
           balance: held.get(c.symbol)?.amount,
+          usdValue: held.get(c.symbol)?.usdValue,
         }))
     : [...held.values()]
         .sort((a, b) => a.symbol.localeCompare(b.symbol))
@@ -42,6 +43,7 @@ export function Deposit() {
           isToken: b.isToken,
           decimals: b.decimals,
           balance: b.amount,
+          usdValue: b.usdValue,
         }));
   const chainIcons = chainIconsFor(currencies.data ?? [...held.values()]);
   // Only without the full list can a coin be missing from the picker.

@@ -227,6 +227,7 @@ export function Send() {
                 isToken: b.isToken,
                 decimals: b.decimals,
                 balance: b.amount,
+                usdValue: b.usdValue,
               }))}
               value={selected?.symbol ?? null}
               onChange={(next) => {
