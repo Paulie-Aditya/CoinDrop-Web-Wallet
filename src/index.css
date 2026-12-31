@@ -40,6 +40,15 @@
   --tint-rgb: 190 219 255;
   --tint-2-rgb: 144 197 255;
 
+  /* Only the dark theme uses these: a glow behind the page, and light on raised things */
+  --page-glow: none;
+  --hero: none;
+  --card-shadow: none;
+  --popover: var(--bg-deep);
+  --btn-fill: transparent;
+  --btn-fill-hover: var(--panel-hover);
+  --btn-line: var(--line-strong);
+
   /* Shape + depth */
   --r-sm: 0.375rem;
   --r: 0.625rem;
@@ -55,34 +64,56 @@
   color-scheme: dark;
 }
 
-/* The dark theme (features/theme): near-black, with the same gold. */
+/* The dark theme (features/theme): CoinDrop's blue taken down to midnight, with the same gold.
+   Every surface is one even step lighter than what it lies on (OKLCH lightness, hue 268), which
+   is what shows depth in the dark: page .16, inputs .18, cards .21, pop-ups .24, controls .26. */
 :root[data-theme="dark"] {
-  --bg: #0b0d12;
-  --bg-deep: #06070a;
-  --bg-raised: #1b1f29;
-  --panel: rgba(168, 184, 220, 0.06);
-  --panel-hover: rgba(168, 184, 220, 0.11);
-  --panel-solid: #1b1f29;
-  --line: rgba(168, 184, 220, 0.14);
-  --line-strong: #434c61;
+  --bg: #090c16;
+  --bg-deep: #0d111c;
+  --bg-raised: #1d2435;
+  --panel: #121724;
+  --panel-hover: #191f2e;
+  --panel-solid: #1d2435;
+  --popover: #171c2a;
+  --line: #242b3d;
+  --line-strong: #3d4760;
 
-  --ink: #f3f5f9;
-  --ink-200: #b9c1d0;
-  --ink-300: #98a2b5;
-  --ink-500: #828da3;
+  --ink: #f7f8fb;
+  --ink-200: #bec4d3;
+  --ink-300: #9aa3b8;
+  --ink-500: #838ca3;
 
-  --gold-dim: rgba(250, 200, 0, 0.14);
+  --gold-dim: rgba(250, 200, 0, 0.13);
   --on-gold: #14120a;
 
-  --raised-rgb: 52 60 78;
-  --line-rgb: 150 166 204;
-  --deep-rgb: 18 21 29;
-  --shade-rgb: 0 0 0;
-  --shade-deep-rgb: 0 0 0;
-  --tint-rgb: 214 222 240;
-  --tint-2-rgb: 168 184 220;
+  --raised-rgb: 48 60 90;
+  --line-rgb: 92 110 156;
+  --deep-rgb: 13 17 28;
+  --shade-rgb: 2 4 10;
+  --shade-deep-rgb: 2 4 10;
+  --tint-rgb: 190 206 240;
+  --tint-2-rgb: 154 163 184;
 
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 34px -14px rgba(0, 0, 0, 0.8);
+  --page-glow: radial-gradient(72rem 36rem at 50% -9rem, rgba(37, 84, 235, 0.3), transparent 72%);
+  --hero: radial-gradient(90% 190% at 0% 0%, rgba(46, 96, 255, 0.24), transparent 65%);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 18px 40px -26px rgba(0, 0, 0, 0.9);
+  --btn-fill: #1d2435;
+  --btn-fill-hover: #262d41;
+  --btn-line: #2c3449;
+  --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.4), 0 24px 60px -16px rgba(0, 0, 0, 0.85);
+}
+
+/* Switching: the new theme opens as a circle over a picture of the old one (theme.ts) */
+html[data-theme-switching] * {
+  transition: none !important;
+}
+html[data-theme-switching]::view-transition-old(root),
+html[data-theme-switching]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-switching]::view-transition-new(root) {
+  clip-path: circle(0 at 50% 50%); /* or Firefox shows it whole for a frame */
 }
 
 *,
@@ -98,7 +129,7 @@ html {
 
 body {
   min-height: 100vh;
-  background: var(--bg);
+  background: var(--page-glow) no-repeat, var(--bg);
   color: var(--ink);
   font-family: var(--font);
   font-size: 16px;
@@ -174,6 +205,7 @@ svg {
   background: linear-gradient(var(--panel), var(--panel)), var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
+  box-shadow: var(--card-shadow);
 }
 
 /* Buttons ------------------------------------------------ */
@@ -214,11 +246,12 @@ svg {
 }
 
 .btn--outline {
-  --btn-bd: var(--line-strong);
+  --btn-bg: var(--btn-fill);
+  --btn-bd: var(--btn-line);
   --btn-fg: var(--ink);
 }
 .btn--outline:not([disabled]):hover {
-  --btn-bg: var(--panel-hover);
+  --btn-bg: var(--btn-fill-hover);
 }
 
 .btn--ghost {

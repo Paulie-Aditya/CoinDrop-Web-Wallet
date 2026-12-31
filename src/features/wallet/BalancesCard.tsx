@@ -85,7 +85,7 @@ export function BalancesCard() {
 
   return (
     <section className={styles.card} data-coachmark="balances">
-      <header className={styles.head}>
+      <header className={`${styles.head} ${styles.hero}`}>
         <div>
           <p className="eyebrow">Total balance</p>
           {isPending ? (
