@@ -1,6 +1,7 @@
 import { Component, Suspense, type ReactNode } from "react";
 import { CoinLoader } from "../components/CoinLoader";
 import { StateBlock } from "../components/StateBlock";
+import { startOver } from "./pages";
 
 interface Props {
   /** where they are: going somewhere else clears the error */
@@ -24,7 +25,7 @@ export class PageBoundary extends Component<Props, { failedAt: string | null }> 
   render() {
     if (this.state.failedAt !== null) {
       return (
-        <StateBlock tone="error" title="Couldn't open this page" onRetry={() => window.location.reload()}>
+        <StateBlock tone="error" title="Couldn't open this page" onRetry={() => void startOver()}>
           Check your connection and try again.
         </StateBlock>
       );
