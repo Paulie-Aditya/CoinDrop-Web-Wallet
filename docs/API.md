@@ -139,6 +139,10 @@ Body: `{ "symbol": "BC3", "toAddress": "...", "amount": "500000000", "memo": nul
 — **`amount` is a smallest-unit integer string**, same as everywhere else (5 BC3
 at 8 decimals is `"500000000"`, not `"5"`). No side effects.
 
+`amount` in the request is what should arrive: the fees go on top. Asking for exactly the whole
+balance (Max) has them taken out instead. In the answer, `amount` is always the total that leaves
+the balance (`sendAmount + platformFee + gasFee`) and `sendAmount` is what arrives.
+
 LNBTC (Bitcoin over Lightning) goes to an invoice (`lnbc…`) or a Lightning address
 (`name@domain`). An invoice that names its amount is paid exactly that, fees on top, so
 the answer's `amount` is what to show. `gasFee` is `"0"` when it's another CoinDrop user's.
@@ -151,12 +155,12 @@ the answer's `amount` is what to show. `gasFee` is `"0"` when it's another CoinD
   "chainName": null,           // e.g. "Solana"; null if unknown
   "toAddress": "...",
   "memo": null,
-  "amount": "500000000",
-  "sendAmount": "497490000",
+  "amount": "502510000",
+  "sendAmount": "500000000",
   "platformFee": "2500000",
   "gasFee": "10000",
-  "amountUsd": "185.20",       // decimal string; null (not "0") if uncached
-  "sendAmountUsd": "184.28",
+  "amountUsd": "186.13",       // decimal string; null (not "0") if uncached
+  "sendAmountUsd": "185.20",
   "platformFeeUsd": "0.93",
   "gasFeeUsd": "0.004",
   "expiresInSeconds": 30
@@ -165,8 +169,8 @@ the answer's `amount` is what to show. `gasFee` is `"0"` when it's another CoinD
 
 The four `*Usd` fields are priced off one snapshot so they stay consistent with
 each other (and roughly with `/wallet/balances`, modulo price-cache staleness).
-`400` for a bad amount (non-positive, exceeds balance, or too small to clear
-fees) — `detail` carries the reason and the frontend surfaces it verbatim.
+`400` for a bad amount (non-positive, exceeds the balance with or without
+its fees, or too small) — `detail` carries the reason and the frontend surfaces it verbatim.
 
 For `chainName: "Solana"` (SOL itself or any SPL token), `gasFee` jumps from
 the usual ~$0.002 tx fee to ~$0.40 the first time a destination address
