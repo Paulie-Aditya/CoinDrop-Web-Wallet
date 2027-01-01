@@ -22,6 +22,8 @@ const BRAND: Record<string, string> = {
   WAXP: "#f89022",
   BAN: "#fbdd11",
   XNO: "#209ce9",
+  BCH: "#0ac18e",
+  GRAM: "#30a1f5",
   AVAX: "#e84142",
   MATIC: "#8247e5",
   BASE: "#0052ff",

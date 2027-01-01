@@ -23,7 +23,7 @@ import { feesTakenOut } from "../features/wallet/withdrawFees";
 import type { WithdrawEstimate, WithdrawEstimateInput } from "../api/types";
 import styles from "./WalletActions.module.css";
 
-const MEMO_HINT_SYMBOLS = new Set(["WAX", "WAXP", "XRP", "XLM"]);
+const MEMO_HINT_SYMBOLS = new Set(["WAX", "WAXP", "XRP", "XLM", "GRAM"]);
 
 // A Solana destination with no token account yet (for SOL itself or any SPL
 // token) needs one created on-chain, adding ~$0.40 worth of SOL to the usual
@@ -221,7 +221,9 @@ export function Withdraw() {
             />
             {MEMO_HINT_SYMBOLS.has(activeSymbol) && (
               <span className={styles.hint}>
-                {activeSymbol} withdrawals to an exchange usually need this.
+                {activeSymbol === "GRAM"
+                  ? "GRAM needs the comment the receiver gave you, a whole number. If they gave none, enter NONE."
+                  : `${activeSymbol} withdrawals to an exchange usually need this.`}
               </span>
             )}
           </div>

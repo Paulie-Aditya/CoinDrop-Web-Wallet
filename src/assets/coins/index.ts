@@ -1,6 +1,8 @@
 import btc from "./btc.png";
 import lnbtc from "./lnbtc.png";
 import xno from "./xno.png";
+import bch from "./bch.png";
+import gram from "./gram.png";
 import eth from "./eth.png";
 import usdt from "./usdt.png";
 import bnb from "./bnb.png";
@@ -547,11 +549,15 @@ import zrx from "./zrx.png";
  *  mistaken for BTC (2026-12-31).
  *
  *  XNO is the Nano Foundation's blue badge (assets.nano.org, CC0), 2027-01-01.
+ *
+ *  BCH is the green Bitcoin Cash mark, GRAM the badge Toncoin took with its new name (both CoinGecko, 2027-01-02).
  *  Keep the monogram fallback in CoinChip.tsx for any future coin without one. */
 export const COIN_ICONS: Record<string, string> = {
   BTC: btc,
   LNBTC: lnbtc,
   XNO: xno,
+  BCH: bch,
+  GRAM: gram,
   ETH: eth,
   USDT: usdt,
   BNB: bnb,
