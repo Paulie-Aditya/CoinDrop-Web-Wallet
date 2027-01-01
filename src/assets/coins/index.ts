@@ -1,5 +1,6 @@
 import btc from "./btc.png";
 import lnbtc from "./lnbtc.png";
+import xno from "./xno.png";
 import eth from "./eth.png";
 import usdt from "./usdt.png";
 import bnb from "./bnb.png";
@@ -544,10 +545,13 @@ import zrx from "./zrx.png";
  *
  *  LNBTC is Wikimedia Commons' File:Lightning_Network.svg (CC BY-SA 4.0), so it isn't
  *  mistaken for BTC (2026-12-31).
+ *
+ *  XNO is the Nano Foundation's blue badge (assets.nano.org, CC0), 2027-01-01.
  *  Keep the monogram fallback in CoinChip.tsx for any future coin without one. */
 export const COIN_ICONS: Record<string, string> = {
   BTC: btc,
   LNBTC: lnbtc,
+  XNO: xno,
   ETH: eth,
   USDT: usdt,
   BNB: bnb,
