@@ -147,6 +147,9 @@ LNBTC (Bitcoin over Lightning) goes to an invoice (`lnbc…`) or a Lightning add
 (`name@domain`). An invoice that names its amount is paid exactly that, fees on top, so
 the answer's `amount` is what to show. `gasFee` is `"0"` when it's another CoinDrop user's.
 
+XNO (Nano) also takes `xrb_…` addresses and `nano:…` links. The answer's `toAddress` is the plain
+`nano_…` address, which is the one to show. It has 8 decimals here, not Nano's own 30.
+
 ```jsonc
 {
   "token": "<opaque, single-use>",
