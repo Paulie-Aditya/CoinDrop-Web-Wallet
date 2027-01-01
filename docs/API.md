@@ -150,6 +150,10 @@ the answer's `amount` is what to show. `gasFee` is `"0"` when it's another CoinD
 XNO (Nano) also takes `xrb_…` addresses and `nano:…` links. The answer's `toAddress` is the plain
 `nano_…` address, which is the one to show. It has 8 decimals here, not Nano's own 30.
 
+BCH takes `bitcoincash:q…` addresses, with or without the prefix, and never Bitcoin's `1…` or `3…`. GRAM (Gram, formerly
+Toncoin, 9 decimals) is deposited to one shared address: the deposit answer's `memo` is the user's own comment. Its
+withdrawals need `memo`, a whole number up to 4294967295, or `NONE` if the receiver gave none.
+
 ```jsonc
 {
   "token": "<opaque, single-use>",

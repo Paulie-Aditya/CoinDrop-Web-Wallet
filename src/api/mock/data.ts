@@ -33,6 +33,8 @@ const COINS: Record<string, CoinDef> = {
   BNB: { currencyId: 11, symbol: "BNB", name: "BNB", decimals: 18, chainId: 56, chainName: "BNB Chain", isToken: false },
   LNBTC: { currencyId: 12, symbol: "LNBTC", name: "Bitcoin (Lightning)", decimals: 8, chainId: 100022, chainName: "Lightning", isToken: false },
   XNO: { currencyId: 13, symbol: "XNO", name: "Nano", decimals: 8, chainId: 100023, chainName: "Nano", isToken: false },
+  BCH: { currencyId: 14, symbol: "BCH", name: "Bitcoin Cash", decimals: 8, chainId: 100024, chainName: "Bitcoin Cash", isToken: false },
+  GRAM: { currencyId: 15, symbol: "GRAM", name: "Gram", decimals: 9, chainId: 100025, chainName: "TON", isToken: false },
 };
 
 const balance = (sym: keyof typeof COINS, amount: string, usdValue: string): Balance => ({
@@ -53,6 +55,8 @@ const BALANCES: Balance[] = [
   balance("WAXP", "150000000000", "67.50"),
   balance("LNBTC", "100000", "64.00"),
   balance("XNO", "12345678900", "24.69"),
+  balance("BCH", "4000000", "7.18"),
+  balance("GRAM", "9500000000", "6.51"),
   balance("USDT", "470000", "0.47"),
   balance("BNB", "200000000000000", "0.12"),
 ];
