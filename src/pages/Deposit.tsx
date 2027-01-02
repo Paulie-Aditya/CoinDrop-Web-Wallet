@@ -170,7 +170,7 @@ export function Deposit() {
                 <p className="eyebrow">Your {deposit.data.chainName} address</p>
                 <div className={styles.qr}>
                   <QRCodeSVG
-                    value={deposit.data.lnurl ?? deposit.data.address}
+                    value={deposit.data.lnurl ?? deposit.data.qr ?? deposit.data.address}
                     title={`QR code of your ${deposit.data.symbol} deposit address`}
                     size={176}
                     level="M"
@@ -181,6 +181,21 @@ export function Deposit() {
                   <span className={`${styles.address} mono`}>{deposit.data.address}</span>
                   <CopyButton value={deposit.data.address} />
                 </div>
+                {deposit.data.legacyAddress && (
+                  <>
+                    <p className="eyebrow" style={{ marginTop: "1.1rem" }}>
+                      Older format of the same address
+                    </p>
+                    <div className={styles.addressRow}>
+                      <span className={`${styles.address} mono`}>{deposit.data.legacyAddress}</span>
+                      <CopyButton value={deposit.data.legacyAddress} />
+                    </div>
+                    <p className={styles.hint} style={{ marginTop: "0.6rem" }}>
+                      For sites that don't take the one above. Send only {deposit.data.symbol} to it. It looks like a
+                      Bitcoin address, but Bitcoin (BTC) sent there isn't credited.
+                    </p>
+                  </>
+                )}
                 {deposit.data.lnurl && (
                   <>
                     <p className="eyebrow" style={{ marginTop: "1.1rem" }}>

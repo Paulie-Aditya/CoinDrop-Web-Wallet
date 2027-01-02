@@ -114,7 +114,9 @@ Generates a wallet on first request, returns the same one after. `404` (with a
   "memo": null,              // set for shared-hot-wallet coins (WAX, XRP, XLM, …)
   "destinationTag": null,    // XRP-style numeric tag; mutually exclusive with memo
   "note": null,              // something to show before the user sends
-  "lnurl": null              // LNBTC only: the same address for wallets that only take LNURLs
+  "lnurl": null,             // LNBTC only: the same address for wallets that only take LNURLs
+  "qr": null,                // what the QR code holds when it isn't `address`: BCH's has the bitcoincash: prefix
+  "legacyAddress": null      // BCH only: the same address in its older format (1...)
 }
 ```
 

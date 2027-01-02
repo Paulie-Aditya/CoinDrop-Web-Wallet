@@ -127,6 +127,10 @@ export interface DepositAddress {
   note?: string | null;
   /** the same Lightning address for wallets that only take LNURLs; null for other coins */
   lnurl?: string | null;
+  /** what the QR code holds, when that isn't `address`: BCH's keeps its prefix */
+  qr?: string | null;
+  /** BCH only: the same address in its older format, for sites that refuse `address` */
+  legacyAddress?: string | null;
 }
 
 export interface DepositInvoice {
